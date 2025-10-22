@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Inscription réussie{% endblock %}
+{% block content %}
+<div class="container text-center mt-5">
+  <h2 class="text-success">✅ Votre inscription a bien été enregistrée !</h2>
+  <p class="mt-3">Nous vous contacterons bientôt pour confirmer votre participation.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary mt-3">Retour à l’accueil</a>
+</div>
+{% endblock %}
+

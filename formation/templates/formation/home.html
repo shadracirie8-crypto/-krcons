@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil - G-VAD{% endblock %}
+
+{% block content %}
+
+<!-- SECTION D'INTRO -->
+<div class="text-center py-5 bg-light">
+    <h1 class="display-5 fw-bold text-primary">Bienvenue sur le site de G-VAD</h1>
+    <p class="lead mt-3 text-secondary">
+        Découvrez nos formations professionnelles, inscrivez-vous en ligne et restez connectés à notre assistance.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+        <a href="{% url 'formations' %}" class="btn btn-primary btn-lg shadow-sm">🎓 Voir les formations</a>
+     <a href="{% url 'paiement' %}" class="btn btn-success btn-lg shadow-sm">💳 Faire un paiement</a>
+        <a href="#" class="btn btn-info btn-lg text-white shadow-sm">💬 Contacter l’assistance</a>
+    </div>
+</div>
+
+<!-- SECTION CAROUSEL -->
+<div id="carouselExampleIndicators" class="carousel slide mt-5 container shadow-lg rounded-4" data-bs-ride="carousel">
+  <!-- Indicateurs (petits points) -->
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
+    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="3" aria-label="Slide 4"></button>
+    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="4" aria-label="Slide 5"></button>
+  </div>
+<div id="carouselExampleIndicators" class="carousel slide mt-5 container shadow-lg rounded-4" data-bs-ride="carousel" data-bs-interval="3000">
+  <!-- Images -->
+  <div class="carousel-inner rounded-4">
+
+    <!-- Image 1 -->
+    <div class="carousel-item active">
+      <img src="{% static 'images/img1.jpg' %}" class="d-block w-100 rounded-4" alt="Salle moderne">
+      <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3">
+        <h5>Salles de formation modernes</h5>
+        <p>Des infrastructures adaptées pour un apprentissage de qualité.</p>
+      </div>
+    </div>
+
+    <!-- Image 2 -->
+    <div class="carousel-item">
+      <img src="{% static 'images/img2.jpg' %}" class="d-block w-100 rounded-4" alt="Encadrement professionnel">
+      <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3">
+        <h5>Encadrement professionnel</h5>
+        <p>Nos formateurs sont des experts certifiés et passionnés par la transmission du savoir.</p>
+      </div>
+    </div>
+
+    <!-- Image 3 -->
+    <div class="carousel-item">
+      <img src="{% static 'images/img3.jpg' %}" class="d-block w-100 rounded-4" alt="Apprentissage interactif">
+      <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3">
+        <h5>Apprentissage interactif</h5>
+        <p>Des sessions dynamiques avec des cas pratiques pour mieux comprendre.</p>
+      </div>
+    </div>
+
+    <!-- Image 4 -->
+    <div class="carousel-item">
+      <img src="{% static 'images/img4.jpg' %}" class="d-block w-100 rounded-4" alt="Ambiance de travail">
+      <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3">
+        <h5>Une ambiance motivante</h5>
+        <p>Un cadre convivial favorisant la concentration et la créativité.</p>
+      </div>
+    </div>
+
+    <!-- Image 5 -->
+    <div class="carousel-item">
+      <img src="{% static 'images/img5.jpg' %}" class="d-block w-100 rounded-4" alt="Formation pratique">
+      <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3">
+        <h5>Formations orientées pratique</h5>
+        <p>Chez G-VAD, nous formons des professionnels prêts à relever les défis du terrain.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Flèches de navigation -->
+  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Précédent</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Suivant</span>
+  </button>
+</div>
+</div>
+
+<!-- SECTION CONTACT & LOCALISATION -->
+<div class="container text-center my-5">
+  <h3 class="text-primary mb-4">📍 Nous trouver</h3>
+  
+  <div class="row justify-content-center">
+    <div class="col-md-6 mb-4">
+      <!-- Localisation Google Map -->
+      <div class="ratio ratio-16x9 shadow-sm rounded-4">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m26!1m12!1m3!1d57873.7758255518!2d-4.098132766157778!3d5.322891705962182!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m11!3e0!4m5!1s0xfc1ea8721418171%3A0x95876d66fbdf7141!2sComplexe%20Sportif%20de%20Yopougon%2C%20Selmer%20Ponty%2C%20Complexe%20Jessie%20Jackson%2C%20P%20134%2C%20Yopougon%2C%20Abidjan!3m2!1d5.3410576!2d-4.0634082!4m3!3m2!1d5.3071955!2d-4.0710749!5e0!3m2!1sfr!2sci!4v1760627610441!5m2!1sfr!2sci" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+    <div class="col-md-4 text-start">
+      <h5 class="fw-bold text-primary">Heures d’ouverture</h5>
+      <p>Lundi – Vendredi : 8h00 - 17h00</p>
+      <p>Samedi : 8h00 - 12h30</p>
+      <p>Dimanche : Fermé</p>
+
+      <h5 class="fw-bold text-primary mt-4">Contact</h5>
+      <p>📞 +225 07 10 43 84 84</p>
+      <p>📞 +225 07 79 33 75 09</p>
+      <p>📧 infos@g-vad.com</p>
+      <p>📍 Yopougon selmer en face du complexe sportif, Abidjan – Côte d’Ivoire</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h2 class="mb-4 text-center text-secondary">Nos Formations Disponibles</h2>
+
+<div class="row">
+  {% for formation in formations %}
+  <div class="col-md-4 mb-4">
+    <div class="card shadow-sm h-100">
+      {% if formation.image %}
+      <img src="{{ formation.image.url }}" class="card-img-top" alt="{{ formation.nom }}">
+      {% else %}
+      <img src="{% static 'images/default_formation.jpg' %}" class="card-img-top" alt="Image formation">
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title text-primary">{{ formation.nom }}</h5>
+        <p class="card-text text-muted">{{ formation.description|truncatewords:20 }}</p>
+      </div>
+      <div class="card-footer bg-transparent border-top-0 text-center">
+       <a href="{% url 'formation_detail' formation.id %}" class="btn btn-outline-primary">Voir Détails</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

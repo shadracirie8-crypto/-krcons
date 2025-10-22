@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Faire un paiement - G-VAD{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <h2 class="text-primary mb-4">💳 Effectuer un paiement</h2>
+    <p class="lead text-secondary">
+        Merci de faire votre paiement pour confirmer votre inscription ou accéder à nos services.
+    </p>
+
+    <div class="card mx-auto shadow-lg mt-4" style="max-width: 500px;">
+        <div class="card-body">
+            <h5 class="card-title text-dark">Informations de paiement</h5>
+
+            {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Nom complet</label>
+                    <input type="text" name="nom" class="form-control" placeholder="Ex: Koffi Jean" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Montant (FCFA)</label>
+                    <input type="number" name="montant" class="form-control" placeholder="Ex: 15000" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Méthode de paiement</label>
+                    <select name="methode" class="form-select" id="methodeSelect">
+                        <option value="momo">Mobile Money (Moov / Orange / MTN)</option>
+                        <option value="carte">Carte bancaire</option>
+                    </select>
+                </div>
+
+                <div class="mb-3" id="momoNumberDiv">
+                    <label class="form-label">Numéro Mobile Money</label>
+                    <input type="tel" name="momo_number" class="form-control" placeholder="Ex: 22501020304" pattern="[0-9]{8,15}" required>
+                    <small class="text-muted">Entrez votre numéro utilisé pour Mobile Money.</small>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Payer maintenant 💵</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ Script pour afficher/masquer le champ numéro Mobile Money -->
+<script>
+    const methodeSelect = document.getElementById('methodeSelect');
+    const momoDiv = document.getElementById('momoNumberDiv');
+
+    methodeSelect.addEventListener('change', function() {
+        if (this.value === 'momo') {
+            momoDiv.style.display = 'block';
+            momoDiv.querySelector('input').required = true;
+        } else {
+            momoDiv.style.display = 'none';
+            momoDiv.querySelector('input').required = false;
+        }
+    });
+</script>
+
+{% endblock %}

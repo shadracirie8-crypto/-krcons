@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ formation.nom }} - Détails{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row align-items-center">
+    
+    <!-- Image de la formation -->
+    <div class="col-md-6 mb-4 mb-md-0">
+      <div class="card shadow-sm border-0">
+        {% if formation.image %}
+          <img src="{{ formation.image.url }}" class="card-img-top rounded-3" alt="{{ formation.nom }}">
+        {% else %}
+          <img src="{% static 'images/default.jpg' %}" class="card-img-top rounded-3" alt="Formation">
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Informations sur la formation -->
+    <div class="col-md-6">
+      <h2 class="fw-bold text-primary mb-3">{{ formation.nom }}</h2>
+      <p class="text-muted">{{ formation.description }}</p>
+
+      <ul class="list-group list-group-flush mb-3">
+        {% if formation.duree %}
+        <li class="list-group-item"><strong>Durée :</strong> {{ formation.duree }}</li>h
+        {% endif %}
+        {% if formation.prix %}
+        <li class="list-group-item"><strong>Prix :</strong> {{ formation.prix }} FCFA</li>
+        {% endif %}
+      </ul>
+
+      <div class="d-flex gap-3">
+      <a href="{% url 'inscription' formation.id %}" class="btn btn-success btn-lg">
+  <i class="bi bi-check-circle"></i> S'inscrire
+            </a>
+
+        <a href="{% url 'formations' %}" class="btn btn-outline-secondary btn-lg">
+          ← Retour
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

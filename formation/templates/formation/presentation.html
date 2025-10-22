@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil - G-VAD{% endblock %}
+
+{% block content %}
+  <style>
+    body {
+      background-color: #f8fbff;
+      color: #1a1a2e;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .hero {
+      background: linear-gradient(rgba(0, 48, 143, 0.7), rgba(0, 48, 143, 0.7)),
+                  url('images/hero-bg.jpg') center/cover no-repeat;
+      color: white;
+      text-align: center;
+      padding: 120px 20px;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 700px;
+      margin: 20px auto;
+    }
+
+    .section-title {
+      text-align: center;
+      margin: 70px 0 40px;
+      color: #00308f;
+      font-weight: 600;
+    }
+
+    .card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stats {
+      background-color: #00308f;
+      color: white;
+      padding: 60px 0;
+      text-align: center;
+    }
+
+    .stats h2 {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+    .form-section {
+      background-color: #e9f3ff;
+      padding: 70px 0;
+    }
+
+    footer {
+      background-color: #001f54;
+      color: white;
+      text-align: center;
+      padding: 25px 0;
+    }
+
+    footer a {
+      color: #00b4ff;
+      text-decoration: none;
+    }
+
+    .team img {
+      border-radius: 50%;
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <h1>Nous construisons l'avenir du numérique en Afrique</h1>
+    <p>Chez G-VAD, nous développons des solutions innovantes et formons les futurs leaders de la Tech. Apprenez, créez et innovez avec nous.</p>
+    <a href="#inscription" class="btn btn-light btn-lg mt-3">Je m'inscris</a>
+  </section>
+
+  <!-- ABOUT -->
+  <div class="container">
+    <h2 class="section-title">Tout commence par l'apprentissage</h2>
+    <p class="text-center mb-5">
+      G-VAD est une entreprise de solutions et d’innovation informatique dont la mission est de simplifier l’accès à la technologie.
+      Nous offrons des formations modernes et des solutions logicielles performantes pour accélérer la transformation digitale en Afrique.
+    </p>
+
+    <!-- CARDS SECTION -->
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card p-3 text-center">
+          <img src="{% static 'images/form1.jpg' %}" class="card-img-top rounded-3 mb-3" alt="Formation">
+          <h5 class="card-title">Formations axées carrière</h5>
+          <p>Acquérez les compétences nécessaires pour décrocher un emploi dans la Tech grâce à nos programmes pratiques.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-3 text-center">
+          <img src="{% static 'images/form2.jpg' %}" class="card-img-top rounded-3 mb-3" alt="Compétences">
+          <h5 class="card-title">Formations axées compétences</h5>
+          <p>Développez de nouvelles compétences pour rester à la pointe et faire évoluer votre carrière.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-3 text-center">
+          <img src="{% static 'images/form3.jpg' %}" class="card-img-top rounded-3 mb-3" alt="Hackerspace">
+          <h5 class="card-title">Hackerspaces & Communauté</h5>
+          <p>Rejoignez un espace d’innovation et d’échanges, pour apprendre, partager et créer ensemble.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS SECTION -->
+  <section class="stats mt-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-2"><h2>+2000</h2><p>Étudiants formés</p></div>
+        <div class="col-md-2"><h2>+50</h2><p>Instructeurs</p></div>
+        <div class="col-md-2"><h2>+10</h2><p>Entreprises partenaires</p></div>
+        <div class="col-md-2"><h2>+2</h2><p>Pays</p></div>
+        <div class="col-md-2"><h2>+25</h2><p>Formations</p></div>
+        <div class="col-md-2"><h2>+5</h2><p>Années d'expérience</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM SECTION -->
+  <div class="container team mt-5">
+    <h2 class="section-title">Notre équipe</h2>
+    <div class="row justify-content-center g-4">
+      <div class="col-md-3 text-center">
+        <img src="{% static 'images/JEAN.jpg' %}" alt="Membre 1">
+        <h6 class="mt-3 mb-0">Jean de Dieu Gnako</h6>
+        <small>Chef de Projet</small>
+      </div>
+      <div class="col-md-3 text-center">
+        <img src="{% static 'images/PRINCE.jpg' %}" alt="Membre 2">
+        <h6 class="mt-3 mb-0">Shadrac Irié</h6>
+        <small>Développeur Fullstack</small>
+      </div>
+      <div class="col-md-3 text-center">
+        <img src="{% static 'images/HENRY.jpg' %}" alt="Membre 3">
+        <h6 class="mt-3 mb-0">Mr Henry</h6>
+        <small>Monteur vidéo</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULAIRE D'INSCRIPTION -->
+  <section id="inscription" class="form-section mt-5">
+    <div class="container">
+      <h2 class="section-title">Inscrivez-vous maintenant</h2>
+      <form class="row g-3 justify-content-center">
+        <div class="col-md-5">
+          <input type="text" class="form-control" placeholder="Nom complet *" required>
+        </div>
+        <div class="col-md-5">
+          <input type="email" class="form-control" placeholder="Email *" required>
+        </div>
+        <div class="col-md-5">
+          <input type="text" class="form-control" placeholder="Numéro de téléphone *" required>
+        </div>
+        <div class="col-md-5">
+          <select class="form-select" required>
+            <option value="">Choisis ta formation</option>
+            <option>Développement Web</option>
+            <option>Cybersécurité</option>
+            <option>Data Science</option>
+            <option>Design UI/UX</option>
+          </select>
+        </div>
+        <div class="col-md-10 text-center mt-3">
+          <button type="submit" class="btn btn-primary btn-lg px-5">Je m'inscris</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+ {% endblock %}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Cabinet de Formation - G-VAD{% endblock %}</title>
+
+  <!-- ✅ Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- ✅ Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+
+  <!-- ✅ Styles personnalisés -->
+  <style>
+    body {
+      background-color: #f8fbff; /* Bleu très clair */
+      color: #0b2e5a;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #004080, #007bff);
+      padding: 0.8rem 1rem;
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      color: #fff !important;
+    }
+
+    .navbar-nav {
+      margin: 0 auto; /* Centrer la navigation */
+      gap: 2rem; /* Espacement entre les liens */
+    }
+
+    .nav-link {
+      color: #e6f0ff !important;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #fff !important;
+      text-decoration: underline;
+    }
+
+    /* ✅ Animation au survol des icônes */
+    .social-icons a {
+      color: #e6f0ff;
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .social-icons a:hover {
+      transform: scale(1.2) rotate(8deg);
+      color: #00d9ff;
+    }
+
+    footer {
+      margin-top: 50px;
+      text-align: center;
+      padding: 15px;
+      background-color: #00264d;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    footer h4 span:first-child {
+      color: #fff;
+    }
+
+    footer h4 span:last-child {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ Barre de navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">🎓 G-VAD</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">Accueil</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if '/formations' in request.path %}active{% endif %}" href="{% url 'formations' %}">Formations</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'paiement' %}">Faire un paiement</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'presentation' %}">Découvrir G-VAD</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Contacter l’assistance</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ✅ Contenu principal -->
+  <div class="container mt-5">
+    {% block content %}
+    {% endblock %}
+  </div>
+
+  <!-- ✅ Pied de page -->
+  <footer class="bg-dark text-light py-5 mt-5">
+    <div class="container">
+      <div class="row">
+        <!-- Colonne 1 : Logo et adresse -->
+        <div class="col-md-4 mb-4">
+          <h4 class="fw-bold"><span>G</span><span>VAD</span></h4>
+          <p>Yopougon, Selmer en face du complexe sportif</p>
+          <p>📞 +225 07 10 43 84 84</p>
+          <p>✉️ info@g-vad.com</p>
+        </div>
+
+        <!-- Colonne 2 : Liens -->
+        <div class="col-md-4 mb-4">
+          <h5 class="text-uppercase mb-3">Nos services</h5>
+          <ul class="list-unstyled">
+            <li><a href="{% url 'formations' %}" class="text-decoration-none text-light">Formations</a></li>
+            <li><a href="#" class="text-decoration-none text-light">Projets</a></li>
+            <li><a href="#" class="text-decoration-none text-light">Partenariats</a></li>
+           <li><a href="{% url 'politique_confidentialite' %}" class="text-decoration-none text-light">Politique de confidentialité</a></li>
+          </ul>
+        </div>
+
+        <!-- Colonne 3 : Réseaux sociaux -->
+        <div class="col-md-4 mb-4">
+          <h5 class="text-uppercase mb-3">Suivez-nous</h5>
+          <div class="d-flex gap-3 social-icons">
+            <a href="https://www.facebook.com/profile.php?id=61552362773690"><i class="fab fa-facebook-f fs-4"></i></a>
+            <a href="https://www.instagram.com/groupe_gvad?igsh=eXRiOXlkYTlmOHd0"><i class="fab fa-instagram fs-4"></i></a>
+            <a href="#"><i class="fab fa-linkedin fs-4"></i></a>
+            <a href="#"><i class="fab fa-twitter fs-4"></i></a>
+            <a href="https://www.tiktok.com/@global_virtual_a_d?_t=ZM-90lMlOmdWXo&_r=1" class="text-light fs-4"><i class="fab fa-tiktok"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <hr class="border-light">
+      <div class="text-center mt-3">
+        <p class="mb-0">&copy; 2025 G-VAD — Tous droits réservés</p>
+      </div>
+    </div>
+
+    <!-- ✅ Bouton WhatsApp flottant -->
+    <a href="https://wa.me/2250710438484"
+       class="position-fixed bottom-0 end-0 m-4 btn btn-success rounded-circle shadow"
+       style="width:60px; height:60px; display:flex; justify-content:center; align-items:center; font-size:1.5rem;">
+       <i class="fab fa-whatsapp"></i>
+    </a>
+  </footer>
+
+  <!-- ✅ Scripts Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
