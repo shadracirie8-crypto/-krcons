@@ -1,47 +1,1179 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ formation.nom }} - Détails{% endblock %}
+{% block title %}{{ formation.nom }} — KRAAK Consulting{% endblock %}
+
+{% block extra_css %}
+
+/* ═══════════════════════════════════════════════
+   HERO FORMATION DÉTAIL
+═══════════════════════════════════════════════ */
+.fdetail-hero {
+    background: var(--k-dark);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 5rem 2.5rem 0;
+    position: relative;
+    overflow: hidden;
+}
+.fdetail-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 70% at 100% 50%, rgba(201,168,76,0.06), transparent);
+    pointer-events: none;
+}
+
+/* Breadcrumb */
+.k-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+}
+.k-breadcrumb a {
+    color: var(--k-white-30);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.k-breadcrumb a:hover { color: var(--k-gold); }
+.k-breadcrumb i { font-size: 0.55rem; color: var(--k-gold); }
+.k-breadcrumb span { color: var(--k-white-60); }
+
+.fdetail-hero__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 5rem;
+    align-items: end;
+    position: relative;
+    z-index: 1;
+}
+
+.fdetail-hero__text { padding-bottom: 4rem; }
+
+/* Badges en haut */
+.fdetail-badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+.fdetail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.28rem 0.75rem;
+    border-radius: 2px;
+}
+.fdetail-badge--cat  { background: var(--k-gold); color: var(--k-black); }
+.fdetail-badge--new  { background: var(--k-accent); color: var(--k-white); }
+.fdetail-badge--hot  { background: rgba(201,168,76,0.15); color: var(--k-gold); border: 1px solid var(--k-gold-line); }
+
+.fdetail-hero__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.2rem, 4vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+}
+
+.fdetail-hero__desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--k-white-60);
+    max-width: 580px;
+    margin-bottom: 2.5rem;
+}
+
+/* Méta rapide sous le titre */
+.fdetail-quick-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--k-gold-line);
+    border-bottom: 1px solid var(--k-gold-line);
+    margin-bottom: 2.5rem;
+}
+.fdetail-qm-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--k-white-60);
+}
+.fdetail-qm-item i {
+    color: var(--k-gold);
+    font-size: 0.8rem;
+    width: 14px;
+    text-align: center;
+}
+.fdetail-qm-item strong { color: var(--k-white); font-weight: 500; }
+
+/* Boutons d'action hero */
+.fdetail-hero__actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* ── Carte flottante image (droite du hero) ── */
+.fdetail-hero__visual {
+    position: relative;
+    align-self: flex-end;
+}
+.fdetail-img-card {
+    border-radius: 4px 4px 0 0;
+    overflow: hidden;
+    border: 1px solid var(--k-gold-line);
+    border-bottom: none;
+    box-shadow: 0 -20px 60px rgba(0,0,0,0.5);
+    position: relative;
+}
+.fdetail-img-card img {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.85);
+}
+/* Badge places sur l'image */
+.fdetail-img-badge {
+    position: absolute;
+    bottom: 1rem; left: 1rem;
+    background: rgba(9,9,10,0.88);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 3px;
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.fdetail-img-badge i { color: var(--k-gold); font-size: 0.8rem; }
+.fdetail-img-badge span {
+    font-size: 0.75rem;
+    color: var(--k-white);
+}
+.fdetail-img-badge strong { color: var(--k-gold); }
+
+/* ═══════════════════════════════════════════════
+   LAYOUT PRINCIPAL (CORPS + SIDEBAR)
+═══════════════════════════════════════════════ */
+.fdetail-layout {
+    background: var(--k-black);
+    padding: 5rem 2.5rem 7rem;
+}
+.fdetail-layout__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 5rem;
+    align-items: start;
+}
+
+/* ═══════════════════════════════════════════════
+   CORPS — ONGLETS
+═══════════════════════════════════════════════ */
+.k-tabs {
+    margin-bottom: 3rem;
+}
+.k-tabs__nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--k-gold-line);
+    margin-bottom: 2.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.k-tabs__nav::-webkit-scrollbar { display: none; }
+.k-tab-btn {
+    background: none;
+    border: none;
+    color: var(--k-white-30);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.85rem 1.5rem;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    transition: color 0.25s;
+    flex-shrink: 0;
+}
+.k-tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 2px;
+    background: var(--k-gold);
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease-out);
+}
+.k-tab-btn:hover { color: var(--k-white-60); }
+.k-tab-btn.active { color: var(--k-white); }
+.k-tab-btn.active::after { transform: scaleX(1); }
+
+.k-tab-panel { display: none; }
+.k-tab-panel.active { display: block; }
+
+/* Contenu onglet Programme */
+.programme-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.programme-item {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid rgba(244,241,232,0.05);
+    position: relative;
+}
+.programme-item:last-child { border-bottom: none; }
+.programme-item__num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--k-gold);
+    opacity: 0.5;
+    width: 2rem;
+    flex-shrink: 0;
+    padding-top: 2px;
+}
+.programme-item__content {}
+.programme-item__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+}
+.programme-item__desc {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--k-white-60);
+}
+/* Ligne de connexion verticale */
+.programme-item::before {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    top: 3rem;
+    bottom: -1px;
+    width: 1px;
+    background: var(--k-gold-line);
+}
+.programme-item:last-child::before { display: none; }
+.programme-item__dot {
+    position: absolute;
+    left: 0.6rem;
+    top: 1.8rem;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--k-gold);
+    border: 2px solid var(--k-black);
+}
+
+/* Contenu onglet Objectifs */
+.objectives-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+.objective-item {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 3px;
+    padding: 1.4rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+}
+.objective-item__icon {
+    width: 30px; height: 30px;
+    background: var(--k-gold-dim);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--k-gold);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+}
+.objective-item__text {
+    font-size: 0.87rem;
+    line-height: 1.55;
+    color: var(--k-white-60);
+}
+.objective-item__text strong { color: var(--k-white); font-weight: 500; display: block; margin-bottom: 0.2rem; }
+
+/* Contenu onglet Formateur */
+.trainer-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    padding: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+}
+.trainer-card__avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--k-gold);
+    flex-shrink: 0;
+}
+.trainer-card__name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.2rem;
+}
+.trainer-card__role {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    margin-bottom: 0.8rem;
+}
+.trainer-card__bio {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--k-white-60);
+}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR — CARTE D'INSCRIPTION
+═══════════════════════════════════════════════ */
+.fdetail-sidebar {
+    position: sticky;
+    top: 8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.enroll-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.enroll-card__top {
+    background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.04));
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 2rem;
+    text-align: center;
+}
+.enroll-card__price-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-bottom: 0.3rem;
+}
+.enroll-card__price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2.2rem;
+    color: var(--k-gold);
+    line-height: 1;
+    margin-bottom: 0.2rem;
+}
+.enroll-card__price-unit {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+}
+
+.enroll-card__body { padding: 1.8rem; }
+
+.enroll-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-bottom: 1.8rem;
+}
+.enroll-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid rgba(244,241,232,0.05);
+}
+.enroll-detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+.enroll-detail-row__key {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--k-white-60);
+}
+.enroll-detail-row__key i {
+    color: var(--k-gold);
+    font-size: 0.75rem;
+    width: 14px;
+    text-align: center;
+}
+.enroll-detail-row__val {
+    font-weight: 400;
+    color: var(--k-white);
+    font-size: 0.85rem;
+    text-align: right;
+}
+
+.enroll-card__cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: var(--k-gold);
+    color: var(--k-black);
+    border: none;
+    border-radius: var(--k-radius);
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+    margin-bottom: 0.75rem;
+}
+.enroll-card__cta:hover {
+    background: var(--k-gold-light);
+    color: var(--k-black);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(201,168,76,0.28);
+}
+.enroll-card__secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--k-white-60);
+    border: 1px solid var(--k-gold-line);
+    border-radius: var(--k-radius);
+    transition: color 0.2s, border-color 0.2s;
+}
+.enroll-card__secondary:hover { color: var(--k-white); border-color: var(--k-white-30); }
+
+/* Places restantes — barre */
+.places-bar {
+    margin: 1.2rem 0 0;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(244,241,232,0.06);
+}
+.places-bar__label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--k-white-30);
+    margin-bottom: 0.5rem;
+}
+.places-bar__label strong { color: var(--k-gold); }
+.places-bar__track {
+    height: 3px;
+    background: rgba(244,241,232,0.08);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.places-bar__fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--k-gold), var(--k-gold-light));
+    border-radius: 2px;
+    transition: width 1s var(--ease-out);
+}
+
+/* Garantie widget */
+.guarantee-card {
+    background: var(--k-dark);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    padding: 1.4rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+.guarantee-card i {
+    color: var(--k-gold);
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+.guarantee-card__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+}
+.guarantee-card__body {
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--k-white-60);
+}
+
+/* Share card */
+.share-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    padding: 1.2rem 1.4rem;
+}
+.share-card__title {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-bottom: 0.8rem;
+}
+.share-btns { display: flex; gap: 0.5rem; }
+.share-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--k-gold-line);
+    border-radius: var(--k-radius);
+    color: var(--k-white-60);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.share-btn:hover { background: var(--k-gold-dim); color: var(--k-gold); border-color: var(--k-gold); }
+
+/* ═══════════════════════════════════════════════
+   FORMATIONS SIMILAIRES
+═══════════════════════════════════════════════ */
+.related-section {
+    background: var(--k-dark);
+    padding: 6rem 2.5rem;
+    border-top: 1px solid var(--k-gold-line);
+}
+.related-section__inner { max-width: 1300px; margin: 0 auto; }
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+}
+/* Réutilise les styles f-card du fichier formations */
+.f-card-mini {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform 0.3s var(--ease-out), border-color 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+.f-card-mini:hover { transform: translateY(-5px); border-color: rgba(201,168,76,0.4); }
+.f-card-mini__img {
+    width: 100%; height: 140px;
+    object-fit: cover;
+    filter: grayscale(20%) brightness(0.8);
+    transition: filter 0.4s;
+}
+.f-card-mini:hover .f-card-mini__img { filter: grayscale(0%) brightness(0.9); }
+.f-card-mini__body { padding: 1.2rem 1.4rem; flex: 1; display: flex; flex-direction: column; }
+.f-card-mini__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+}
+.f-card-mini__meta {
+    font-size: 0.78rem;
+    color: var(--k-white-60);
+    margin-bottom: 1rem;
+    flex: 1;
+}
+.f-card-mini__link {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: gap 0.2s;
+}
+.f-card-mini__link:hover { gap: 0.7rem; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .fdetail-hero__inner  { grid-template-columns: 1fr; gap: 0; }
+    .fdetail-hero__visual { display: none; }
+    .fdetail-layout__inner { grid-template-columns: 1fr; gap: 3rem; }
+    .fdetail-sidebar { position: static; }
+    .related-grid { grid-template-columns: 1fr 1fr; }
+    .objectives-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .fdetail-hero { padding: 4rem 1.2rem 0; }
+    .fdetail-layout { padding: 3rem 1.2rem 5rem; }
+    .related-section { padding: 4rem 1.2rem; }
+    .related-grid { grid-template-columns: 1fr; }
+    .trainer-card { flex-direction: column; gap: 1rem; }
+    .fdetail-quick-meta { gap: 1rem; }
+    .fdetail-hero__actions { flex-direction: column; }
+}
+
+{% endblock %}
+
 
 {% block content %}
-<div class="container py-5">
-  <div class="row align-items-center">
-    
-    <!-- Image de la formation -->
-    <div class="col-md-6 mb-4 mb-md-0">
-      <div class="card shadow-sm border-0">
-        {% if formation.image %}
-          <img src="{{ formation.image.url }}" class="card-img-top rounded-3" alt="{{ formation.nom }}">
-        {% else %}
-          <img src="{% static 'images/default.jpg' %}" class="card-img-top rounded-3" alt="Formation">
-        {% endif %}
-      </div>
+
+<!-- ══════════════════════════════════════════════════
+     HERO DÉTAIL
+══════════════════════════════════════════════════ -->
+<header class="fdetail-hero">
+    <div class="fdetail-hero__inner">
+
+        <!-- Texte gauche -->
+        <div class="fdetail-hero__text">
+
+            <!-- Breadcrumb -->
+            <nav class="k-breadcrumb k-reveal" aria-label="Fil d'Ariane">
+                <a href="{% url 'home' %}">Accueil</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <a href="{% url 'formations' %}">Formations</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>{{ formation.nom }}</span>
+            </nav>
+
+            <!-- Badges -->
+            <div class="fdetail-badges k-reveal k-reveal-d1">
+                {% if formation.categorie %}
+                <span class="fdetail-badge fdetail-badge--cat">
+                    <i class="fa-solid fa-tag"></i> {{ formation.categorie }}
+                </span>
+                {% endif %}
+                {% if formation.est_nouveau %}
+                <span class="fdetail-badge fdetail-badge--new">Nouveau</span>
+                {% endif %}
+                {% if formation.places_restantes and formation.places_restantes <= 5 %}
+                <span class="fdetail-badge fdetail-badge--hot">
+                    <i class="fa-solid fa-fire"></i> Dernières places
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Titre -->
+            <h1 class="fdetail-hero__title k-reveal k-reveal-d2">
+                {{ formation.nom }}
+            </h1>
+
+            <!-- Description courte -->
+            <p class="fdetail-hero__desc k-reveal k-reveal-d3">
+                {{ formation.description|truncatewords:35 }}
+            </p>
+
+            <!-- Méta rapide -->
+            <div class="fdetail-quick-meta k-reveal k-reveal-d3">
+                {% if formation.duree %}
+                <div class="fdetail-qm-item">
+                    <i class="fa-regular fa-clock"></i>
+                    <span><strong>{{ formation.duree }}</strong></span>
+                </div>
+                {% endif %}
+                {% if formation.format %}
+                <div class="fdetail-qm-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span><strong>{{ formation.format }}</strong></span>
+                </div>
+                {% endif %}
+                {% if formation.niveau %}
+                <div class="fdetail-qm-item">
+                    <i class="fa-solid fa-signal"></i>
+                    <span><strong>{{ formation.niveau }}</strong></span>
+                </div>
+                {% endif %}
+                {% if formation.prochaine_session %}
+                <div class="fdetail-qm-item">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Prochaine session : <strong>{{ formation.prochaine_session }}</strong></span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div class="fdetail-hero__actions k-reveal k-reveal-d4">
+                <a href="{% url 'inscription' formation.id %}" class="k-btn k-btn-primary">
+                    <i class="fa-solid fa-check-circle"></i>
+                    S'inscrire maintenant
+                </a>
+                <a href="{% url 'formations' %}" class="k-btn k-btn-outline">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Toutes les formations
+                </a>
+            </div>
+        </div>
+
+        <!-- Image flottante droite -->
+        <div class="fdetail-hero__visual k-reveal k-reveal-d2">
+            <div class="fdetail-img-card">
+                {% if formation.image %}
+                <img src="{{ formation.image.url }}" alt="{{ formation.nom }}">
+                {% else %}
+                <img src="{% static 'images/default.jpg' %}" alt="{{ formation.nom }}">
+                {% endif %}
+
+                {% if formation.places_restantes %}
+                <div class="fdetail-img-badge">
+                    <i class="fa-solid fa-users"></i>
+                    <span><strong>{{ formation.places_restantes }}</strong> place{{ formation.places_restantes|pluralize }} restante{{ formation.places_restantes|pluralize }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
     </div>
-    
-    <!-- Informations sur la formation -->
-    <div class="col-md-6">
-      <h2 class="fw-bold text-primary mb-3">{{ formation.nom }}</h2>
-      <p class="text-muted">{{ formation.description }}</p>
+</header>
 
-      <ul class="list-group list-group-flush mb-3">
-        {% if formation.duree %}
-        <li class="list-group-item"><strong>Durée :</strong> {{ formation.duree }}</li>h
-        {% endif %}
-        {% if formation.prix %}
-        <li class="list-group-item"><strong>Prix :</strong> {{ formation.prix }} FCFA</li>
-        {% endif %}
-      </ul>
+<!-- ══════════════════════════════════════════════════
+     CORPS + SIDEBAR
+══════════════════════════════════════════════════ -->
+<div class="fdetail-layout">
+    <div class="fdetail-layout__inner">
 
-      <div class="d-flex gap-3">
-      <a href="{% url 'inscription' formation.id %}" class="btn btn-success btn-lg">
-  <i class="bi bi-check-circle"></i> S'inscrire
-            </a>
+        <!-- ── CORPS (onglets) ── -->
+        <main>
+            <div class="k-tabs">
 
-        <a href="{% url 'formations' %}" class="btn btn-outline-secondary btn-lg">
-          ← Retour
-        </a>
-      </div>
+                <!-- Nav onglets -->
+                <div class="k-tabs__nav" role="tablist" aria-label="Détails de la formation">
+                    <button class="k-tab-btn active" role="tab"
+                            aria-selected="true" aria-controls="tab-programme"
+                            data-tab="programme">
+                        <i class="fa-solid fa-list-check" style="margin-right:.4rem;"></i>
+                        Programme
+                    </button>
+                    <button class="k-tab-btn" role="tab"
+                            aria-selected="false" aria-controls="tab-objectifs"
+                            data-tab="objectifs">
+                        <i class="fa-solid fa-bullseye" style="margin-right:.4rem;"></i>
+                        Objectifs
+                    </button>
+                    <button class="k-tab-btn" role="tab"
+                            aria-selected="false" aria-controls="tab-description"
+                            data-tab="description">
+                        <i class="fa-solid fa-align-left" style="margin-right:.4rem;"></i>
+                        Description
+                    </button>
+                    <button class="k-tab-btn" role="tab"
+                            aria-selected="false" aria-controls="tab-formateur"
+                            data-tab="formateur">
+                        <i class="fa-solid fa-chalkboard-user" style="margin-right:.4rem;"></i>
+                        Formateur
+                    </button>
+                </div>
+
+                <!-- ── Onglet : Programme ── -->
+                <div id="tab-programme" class="k-tab-panel active" role="tabpanel">
+                    <div class="programme-list">
+                        {% if formation.modules %}
+                            {% for module in formation.modules.all %}
+                            <div class="programme-item k-reveal">
+                                <div class="programme-item__dot"></div>
+                                <div class="programme-item__num">{{ forloop.counter|stringformat:"02d" }}</div>
+                                <div class="programme-item__content">
+                                    <div class="programme-item__title">{{ module.titre }}</div>
+                                    {% if module.description %}
+                                    <div class="programme-item__desc">{{ module.description }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <!-- Modules par défaut si aucun module en BDD -->
+                            <div class="programme-item k-reveal">
+                                <div class="programme-item__dot"></div>
+                                <div class="programme-item__num">01</div>
+                                <div class="programme-item__content">
+                                    <div class="programme-item__title">Introduction &amp; cadrage</div>
+                                    <div class="programme-item__desc">Présentation des participants, du programme et des objectifs pédagogiques. Diagnostic initial des besoins.</div>
+                                </div>
+                            </div>
+                            <div class="programme-item k-reveal k-reveal-d1">
+                                <div class="programme-item__dot"></div>
+                                <div class="programme-item__num">02</div>
+                                <div class="programme-item__content">
+                                    <div class="programme-item__title">Fondamentaux théoriques</div>
+                                    <div class="programme-item__desc">Apports conceptuels et méthodologiques. Études de cas réels issus du terrain.</div>
+                                </div>
+                            </div>
+                            <div class="programme-item k-reveal k-reveal-d2">
+                                <div class="programme-item__dot"></div>
+                                <div class="programme-item__num">03</div>
+                                <div class="programme-item__content">
+                                    <div class="programme-item__title">Ateliers pratiques</div>
+                                    <div class="programme-item__desc">Mises en situation, exercices et travaux de groupe pour ancrer les apprentissages.</div>
+                                </div>
+                            </div>
+                            <div class="programme-item k-reveal k-reveal-d3">
+                                <div class="programme-item__dot"></div>
+                                <div class="programme-item__num">04</div>
+                                <div class="programme-item__content">
+                                    <div class="programme-item__title">Évaluation &amp; certification</div>
+                                    <div class="programme-item__desc">Évaluation des acquis et remise du certificat KRAAK Consulting aux participants validés.</div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- ── Onglet : Objectifs ── -->
+                <div id="tab-objectifs" class="k-tab-panel" role="tabpanel">
+                    <div class="objectives-grid">
+                        <div class="objective-item k-reveal">
+                            <div class="objective-item__icon"><i class="fa-solid fa-brain"></i></div>
+                            <div class="objective-item__text">
+                                <strong>Maîtriser les fondamentaux</strong>
+                                Acquérir une compréhension solide des concepts clés du domaine.
+                            </div>
+                        </div>
+                        <div class="objective-item k-reveal k-reveal-d1">
+                            <div class="objective-item__icon"><i class="fa-solid fa-gears"></i></div>
+                            <div class="objective-item__text">
+                                <strong>Appliquer immédiatement</strong>
+                                Mettre en pratique les outils et méthodes dès le retour en poste.
+                            </div>
+                        </div>
+                        <div class="objective-item k-reveal k-reveal-d2">
+                            <div class="objective-item__icon"><i class="fa-solid fa-users"></i></div>
+                            <div class="objective-item__text">
+                                <strong>Renforcer son leadership</strong>
+                                Développer sa posture professionnelle et sa capacité à embarquer une équipe.
+                            </div>
+                        </div>
+                        <div class="objective-item k-reveal k-reveal-d3">
+                            <div class="objective-item__icon"><i class="fa-solid fa-chart-line"></i></div>
+                            <div class="objective-item__text">
+                                <strong>Mesurer sa progression</strong>
+                                Suivre ses acquis avec des évaluations pratiques et obtenir sa certification.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Onglet : Description complète ── -->
+                <div id="tab-description" class="k-tab-panel" role="tabpanel">
+                    <div class="k-body" style="max-width:680px; line-height:1.9;">
+                        {{ formation.description }}
+                    </div>
+
+                    {% if formation.prerequis %}
+                    <div style="margin-top:2rem;">
+                        <div class="k-tag">Prérequis</div>
+                        <div class="k-body" style="margin-top:0.8rem;">{{ formation.prerequis }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if formation.public_cible %}
+                    <div style="margin-top:2rem;">
+                        <div class="k-tag">Public cible</div>
+                        <div class="k-body" style="margin-top:0.8rem;">{{ formation.public_cible }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ── Onglet : Formateur ── -->
+                <div id="tab-formateur" class="k-tab-panel" role="tabpanel">
+                    {% if formation.formateur %}
+                    <div class="trainer-card k-reveal">
+                        {% if formation.formateur.photo %}
+                        <img src="{{ formation.formateur.photo.url }}"
+                             alt="{{ formation.formateur }}"
+                             class="trainer-card__avatar">
+                        {% else %}
+                        <img src="{% static 'images/default_avatar.jpg' %}"
+                             alt="Formateur"
+                             class="trainer-card__avatar">
+                        {% endif %}
+                        <div>
+                            <div class="trainer-card__name">{{ formation.formateur }}</div>
+                            <div class="trainer-card__role">
+                                {% if formation.formateur.role %}{{ formation.formateur.role }}{% else %}Expert & Formateur KRAAK{% endif %}
+                            </div>
+                            {% if formation.formateur.bio %}
+                            <div class="trainer-card__bio">{{ formation.formateur.bio }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="trainer-card k-reveal">
+                        <img src="{% static 'images/default_avatar.jpg' %}"
+                             alt="Équipe KRAAK"
+                             class="trainer-card__avatar">
+                        <div>
+                            <div class="trainer-card__name">Équipe KRAAK Consulting</div>
+                            <div class="trainer-card__role">Experts & Formateurs Certifiés</div>
+                            <div class="trainer-card__bio">
+                                Nos formateurs sont des professionnels expérimentés, issus du terrain,
+                                sélectionnés pour leur expertise et leur passion de la transmission.
+                                Chaque programme est encadré par un expert spécialisé dans le domaine concerné.
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </main>
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="fdetail-sidebar" aria-label="Inscription et informations">
+
+            <!-- Carte inscription -->
+            <div class="enroll-card k-reveal">
+                <div class="enroll-card__top">
+                    <div class="enroll-card__price-label">Tarif de la formation</div>
+                    {% if formation.prix %}
+                    <div class="enroll-card__price">{{ formation.prix|floatformat:0 }}</div>
+                    <div class="enroll-card__price-unit">FCFA par participant</div>
+                    {% else %}
+                    <div class="enroll-card__price" style="font-size:1.5rem;">Sur devis</div>
+                    <div class="enroll-card__price-unit">Contactez-nous</div>
+                    {% endif %}
+                </div>
+
+                <div class="enroll-card__body">
+                    <div class="enroll-details">
+                        {% if formation.duree %}
+                        <div class="enroll-detail-row">
+                            <span class="enroll-detail-row__key">
+                                <i class="fa-regular fa-clock"></i> Durée
+                            </span>
+                            <span class="enroll-detail-row__val">{{ formation.duree }}</span>
+                        </div>
+                        {% endif %}
+                        {% if formation.format %}
+                        <div class="enroll-detail-row">
+                            <span class="enroll-detail-row__key">
+                                <i class="fa-solid fa-location-dot"></i> Format
+                            </span>
+                            <span class="enroll-detail-row__val">{{ formation.format }}</span>
+                        </div>
+                        {% endif %}
+                        {% if formation.niveau %}
+                        <div class="enroll-detail-row">
+                            <span class="enroll-detail-row__key">
+                                <i class="fa-solid fa-signal"></i> Niveau
+                            </span>
+                            <span class="enroll-detail-row__val">{{ formation.niveau }}</span>
+                        </div>
+                        {% endif %}
+                        {% if formation.langue %}
+                        <div class="enroll-detail-row">
+                            <span class="enroll-detail-row__key">
+                                <i class="fa-solid fa-globe"></i> Langue
+                            </span>
+                            <span class="enroll-detail-row__val">{{ formation.langue }}</span>
+                        </div>
+                        {% endif %}
+                        {% if formation.prochaine_session %}
+                        <div class="enroll-detail-row">
+                            <span class="enroll-detail-row__key">
+                                <i class="fa-regular fa-calendar"></i> Prochaine session
+                            </span>
+                            <span class="enroll-detail-row__val">{{ formation.prochaine_session }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="enroll-detail-row">
+                            <span class="enroll-detail-row__key">
+                                <i class="fa-solid fa-certificate"></i> Certificat
+                            </span>
+                            <span class="enroll-detail-row__val" style="color:#6dd49a;">Inclus ✓</span>
+                        </div>
+                    </div>
+
+                    <!-- CTA Principal -->
+                    <a href="{% url 'inscription' formation.id %}" class="enroll-card__cta">
+                        <i class="fa-solid fa-check-circle"></i>
+                        S'inscrire maintenant
+                    </a>
+
+                    <!-- CTA Secondaire -->
+                    <a href="{% url 'contact' %}" class="enroll-card__secondary">
+                        <i class="fa-solid fa-question-circle"></i>
+                        Poser une question
+                    </a>
+
+                    <!-- Barre de places -->
+                    {% if formation.places_restantes and formation.places_max %}
+                    <div class="places-bar">
+                        <div class="places-bar__label">
+                            <span>Places disponibles</span>
+                            <strong>{{ formation.places_restantes }} / {{ formation.places_max }}</strong>
+                        </div>
+                        <div class="places-bar__track">
+                            <div class="places-bar__fill"
+                                 id="placesBarFill"
+                                 style="width: 0%"
+                                 data-fill="{{ formation.places_restantes|default:0|floatformat:0 }}"
+                                 data-max="{{ formation.places_max|default:20 }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Garantie -->
+            <div class="guarantee-card k-reveal k-reveal-d2">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                    <div class="guarantee-card__title">Satisfaction garantie</div>
+                    <div class="guarantee-card__body">
+                        Annulation possible dans les 10 jours suivant le début de la formation
+                        avec remboursement à 80%.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Partage -->
+            <div class="share-card k-reveal k-reveal-d3">
+                <div class="share-card__title">Partager cette formation</div>
+                <div class="share-btns">
+                    <a href="https://wa.me/?text={{ formation.nom|urlencode }}%20-%20KRAAK%20Consulting"
+                       target="_blank" rel="noopener" class="share-btn" aria-label="Partager sur WhatsApp">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri }}"
+                       target="_blank" rel="noopener" class="share-btn" aria-label="Partager sur LinkedIn">
+                        <i class="fab fa-linkedin-in"></i> LinkedIn
+                    </a>
+                    <button class="share-btn" id="copyLinkBtn" aria-label="Copier le lien">
+                        <i class="fa-solid fa-link"></i> Copier
+                    </button>
+                </div>
+            </div>
+
+        </aside>
     </div>
-  </div>
 </div>
+
+<!-- ══════════════════════════════════════════════════
+     FORMATIONS SIMILAIRES
+══════════════════════════════════════════════════ -->
+{% if formations_similaires %}
+<section class="related-section" aria-label="Formations similaires">
+    <div class="related-section__inner">
+        <div class="k-tag k-reveal">Aller plus loin</div>
+        <h2 class="k-heading k-heading-md k-reveal k-reveal-d1">
+            Formations <span class="k-gold">similaires.</span>
+        </h2>
+        <div class="related-grid">
+            {% for f in formations_similaires|slice:":3" %}
+            <article class="f-card-mini k-reveal k-reveal-d{{ forloop.counter }}">
+                {% if f.image %}
+                <img src="{{ f.image.url }}" class="f-card-mini__img" alt="{{ f.nom }}" loading="lazy">
+                {% else %}
+                <img src="{% static 'images/default_formation.jpg' %}" class="f-card-mini__img" alt="{{ f.nom }}" loading="lazy">
+                {% endif %}
+                <div class="f-card-mini__body">
+                    <div class="f-card-mini__title">{{ f.nom }}</div>
+                    <div class="f-card-mini__meta">
+                        {% if f.duree %}{{ f.duree }} · {% endif %}
+                        {% if f.format %}{{ f.format }}{% endif %}
+                    </div>
+                    <a href="{% url 'formation_detail' f.id %}" class="f-card-mini__link">
+                        Voir les détails <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(() => {
+    /* ── Système d'onglets ── */
+    const tabBtns   = document.querySelectorAll('.k-tab-btn');
+    const tabPanels = document.querySelectorAll('.k-tab-panel');
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+
+            tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+            tabPanels.forEach(p => p.classList.remove('active'));
+
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+
+            const panel = document.getElementById('tab-' + target);
+            if (panel) panel.classList.add('active');
+        });
+    });
+
+    /* ── Barre de places ── */
+    const fillEl = document.getElementById('placesBarFill');
+    if (fillEl) {
+        const places = parseInt(fillEl.dataset.fill, 10) || 0;
+        const max    = parseInt(fillEl.dataset.max,  10) || 20;
+        const pct    = Math.max(0, Math.min(100, (places / max) * 100));
+        setTimeout(() => { fillEl.style.width = pct + '%'; }, 300);
+    }
+
+    /* ── Copier le lien ── */
+    const copyBtn = document.getElementById('copyLinkBtn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                const icon = copyBtn.querySelector('i');
+                icon.className = 'fa-solid fa-check';
+                copyBtn.style.color = 'var(--k-gold)';
+                copyBtn.style.borderColor = 'var(--k-gold)';
+                setTimeout(() => {
+                    icon.className = 'fa-solid fa-link';
+                    copyBtn.style.color = '';
+                    copyBtn.style.borderColor = '';
+                }, 2000);
+            } catch {}
+        });
+    }
+
+})();
+</script>
 {% endblock %}

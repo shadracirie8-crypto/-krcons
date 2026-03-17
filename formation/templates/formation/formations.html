@@ -1,27 +1,772 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block content %}
-<h2 class="mb-4 text-center text-secondary">Nos Formations Disponibles</h2>
+{% block title %}Nos Formations — KRAAK Consulting{% endblock %}
 
-<div class="row">
-  {% for formation in formations %}
-  <div class="col-md-4 mb-4">
-    <div class="card shadow-sm h-100">
-      {% if formation.image %}
-      <img src="{{ formation.image.url }}" class="card-img-top" alt="{{ formation.nom }}">
-      {% else %}
-      <img src="{% static 'images/default_formation.jpg' %}" class="card-img-top" alt="Image formation">
-      {% endif %}
-      <div class="card-body">
-        <h5 class="card-title text-primary">{{ formation.nom }}</h5>
-        <p class="card-text text-muted">{{ formation.description|truncatewords:20 }}</p>
-      </div>
-      <div class="card-footer bg-transparent border-top-0 text-center">
-       <a href="{% url 'formation_detail' formation.id %}" class="btn btn-outline-primary">Voir Détails</a>
-      </div>
+{% block extra_css %}
+
+/* ═══════════════════════════════════════════════
+   HERO INTERNE
+═══════════════════════════════════════════════ */
+.formations-hero {
+    background: var(--k-dark);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 5.5rem 2.5rem 0;
+    position: relative;
+    overflow: hidden;
+}
+.formations-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 55% 60% at 80% 50%, rgba(201,168,76,0.07), transparent);
+    pointer-events: none;
+}
+.formations-hero__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: flex-end;
+    gap: 3rem;
+    position: relative;
+    z-index: 1;
+}
+.formations-hero__text { padding-bottom: 3.5rem; }
+.formations-hero__count {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(5rem, 10vw, 9rem);
+    line-height: 1;
+    color: rgba(201,168,76,0.08);
+    letter-spacing: -0.04em;
+    user-select: none;
+    padding-bottom: 0;
+    align-self: flex-end;
+}
+
+/* ═══════════════════════════════════════════════
+   BARRE FILTRES + RECHERCHE
+═══════════════════════════════════════════════ */
+.formations-bar {
+    background: var(--k-black);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 1.2rem 2.5rem;
+    position: sticky;
+    top: 62px;
+    z-index: 50;
+}
+.formations-bar__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Recherche */
+.k-search {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 340px;
+}
+.k-search i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--k-white-30);
+    font-size: 0.8rem;
+    pointer-events: none;
+}
+.k-search input {
+    width: 100%;
+    background: var(--k-mid);
+    border: 1px solid rgba(244,241,232,0.1);
+    border-radius: var(--k-radius);
+    color: var(--k-white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.6rem 1rem 0.6rem 2.4rem;
+    outline: none;
+    transition: border-color 0.25s;
+}
+.k-search input::placeholder { color: var(--k-white-30); }
+.k-search input:focus { border-color: var(--k-gold); }
+
+/* Filtres chips */
+.filter-chips {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    flex: 1;
+}
+.filter-chip {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    border: 1px solid rgba(244,241,232,0.12);
+    background: transparent;
+    color: var(--k-white-60);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+}
+.filter-chip:hover { border-color: var(--k-gold-line); color: var(--k-white); }
+.filter-chip.active {
+    background: var(--k-gold);
+    color: var(--k-black);
+    border-color: var(--k-gold);
+    font-weight: 600;
+}
+
+/* Toggle vue grille/liste */
+.view-toggle {
+    display: flex;
+    gap: 0.3rem;
+    margin-left: auto;
+}
+.view-btn {
+    width: 34px; height: 34px;
+    background: var(--k-mid);
+    border: 1px solid rgba(244,241,232,0.1);
+    border-radius: var(--k-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--k-white-30);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-size: 0.75rem;
+}
+.view-btn.active { background: var(--k-gold-dim); color: var(--k-gold); border-color: var(--k-gold-line); }
+
+/* ═══════════════════════════════════════════════
+   GRILLE FORMATIONS
+═══════════════════════════════════════════════ */
+.formations-section {
+    background: var(--k-black);
+    padding: 4rem 2.5rem 7rem;
+}
+.formations-section__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* Compteur de résultats */
+.results-meta {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+.results-meta strong { color: var(--k-gold); font-weight: 700; }
+.results-meta::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--k-gold-line);
+}
+
+/* ── Vue GRILLE (défaut) ── */
+.formations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+/* ── Vue LISTE ── */
+.formations-grid.list-view {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+/* ── CARD FORMATION ── */
+.f-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s var(--ease-out), box-shadow 0.35s, border-color 0.3s;
+    position: relative;
+}
+.f-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    border-color: rgba(201,168,76,0.4);
+}
+
+/* Coin doré décoratif */
+.f-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 0 28px 28px 0;
+    border-color: transparent var(--k-gold) transparent transparent;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 2;
+}
+.f-card:hover::before { opacity: 1; }
+
+/* Image */
+.f-card__img-wrap {
+    position: relative;
+    overflow: hidden;
+    height: 200px;
+    flex-shrink: 0;
+}
+.f-card__img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%) brightness(0.8);
+    transition: filter 0.45s, transform 0.5s var(--ease-out);
+}
+.f-card:hover .f-card__img {
+    filter: grayscale(0%) brightness(0.9);
+    transform: scale(1.05);
+}
+.f-card__img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(9,9,10,0.7) 0%, transparent 55%);
+}
+
+/* Badge catégorie sur l'image */
+.f-card__category {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--k-black);
+    background: var(--k-gold);
+    padding: 0.25rem 0.7rem;
+    border-radius: 2px;
+    z-index: 2;
+}
+
+/* Badge "Nouveau" */
+.f-card__new {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--k-white);
+    background: var(--k-accent);
+    padding: 0.22rem 0.6rem;
+    border-radius: 2px;
+    z-index: 2;
+}
+
+/* Corps */
+.f-card__body {
+    padding: 1.6rem 1.8rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.f-card__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.3;
+    margin-bottom: 0.7rem;
+    letter-spacing: -0.01em;
+    color: var(--k-white);
+}
+.f-card__desc {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--k-white-60);
+    flex: 1;
+    margin-bottom: 1.4rem;
+}
+
+/* Meta infos (durée, format, niveau) */
+.f-card__meta {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(244,241,232,0.06);
+}
+.f-card__meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--k-white-60);
+}
+.f-card__meta-item i {
+    color: var(--k-gold);
+    font-size: 0.7rem;
+}
+
+/* Footer card */
+.f-card__footer {
+    padding: 0 1.8rem 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.f-card__price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--k-gold);
+    line-height: 1;
+}
+.f-card__price-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-top: 0.2rem;
+}
+.f-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--k-black);
+    background: var(--k-gold);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--k-radius);
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s;
+    white-space: nowrap;
+}
+.f-card__cta:hover {
+    background: var(--k-gold-light);
+    color: var(--k-black);
+    transform: translateY(-1px);
+}
+.f-card__cta i { font-size: 0.7rem; }
+
+/* ── VUE LISTE — layout horizontal ── */
+.list-view .f-card {
+    flex-direction: row;
+    transform: none !important;
+}
+.list-view .f-card:hover {
+    transform: translateX(4px) !important;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+}
+.list-view .f-card__img-wrap {
+    width: 220px;
+    height: auto;
+    flex-shrink: 0;
+    border-radius: 0;
+}
+.list-view .f-card__body {
+    padding: 1.4rem 1.8rem;
+}
+.list-view .f-card__footer {
+    padding: 0 1.8rem 1.4rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+.list-view .f-card__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════
+   ÉTAT VIDE (aucune formation)
+═══════════════════════════════════════════════ */
+.formations-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    display: none;
+}
+.formations-empty i {
+    font-size: 3rem;
+    color: var(--k-white-30);
+    margin-bottom: 1.2rem;
+    display: block;
+}
+.formations-empty h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+.formations-empty p {
+    font-size: 0.9rem;
+    color: var(--k-white-60);
+}
+
+/* ═══════════════════════════════════════════════
+   CTA BAS DE PAGE
+═══════════════════════════════════════════════ */
+.formations-cta {
+    background: var(--k-dark);
+    border-top: 1px solid var(--k-gold-line);
+    padding: 5rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.formations-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 50% 60% at 50% 100%, rgba(201,168,76,0.07), transparent);
+    pointer-events: none;
+}
+.formations-cta__inner { position: relative; z-index: 1; max-width: 580px; margin: 0 auto; }
+.formations-cta__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.8rem;
+}
+.formations-cta__sub {
+    font-size: 0.95rem;
+    color: var(--k-white-60);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+}
+.formations-cta__btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .formations-grid { grid-template-columns: repeat(2, 1fr); }
+    .formations-hero__count { display: none; }
+    .formations-hero__inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .formations-grid { grid-template-columns: 1fr; }
+    .formations-hero { padding: 5rem 1.2rem 0; }
+    .formations-section { padding: 3rem 1.2rem 5rem; }
+    .formations-bar { padding: 1rem 1.2rem; top: 62px; }
+    .list-view .f-card { flex-direction: column; }
+    .list-view .f-card__img-wrap { width: 100%; height: 180px; }
+    .view-toggle { display: none; }
+}
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<header class="formations-hero">
+    <div class="formations-hero__inner">
+        <div class="formations-hero__text">
+            <div class="k-tag k-reveal">Apprendre · Évoluer · Performer</div>
+            <h1 class="k-heading k-heading-lg k-reveal k-reveal-d1">
+                Nos programmes<br>de <span class="k-gold">formation.</span>
+            </h1>
+            <div class="k-divider k-reveal k-reveal-d2"></div>
+            <p class="k-body k-reveal k-reveal-d3" style="max-width:520px;">
+                Des formations conçues par des experts, ancrées dans la réalité terrain
+                et adaptées aux besoins des professionnels d'aujourd'hui et de demain.
+            </p>
+        </div>
+        <div class="formations-hero__count k-reveal" aria-hidden="true">
+            {{ formations|length }}
+        </div>
     </div>
-  </div>
-  {% endfor %}
+</header>
+
+<!-- ══════════════════════════════════════════════════
+     BARRE FILTRES
+══════════════════════════════════════════════════ -->
+<div class="formations-bar" role="search" aria-label="Filtrer les formations">
+    <div class="formations-bar__inner">
+
+        <!-- Recherche -->
+        <div class="k-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text"
+                   id="formationSearch"
+                   placeholder="Rechercher une formation…"
+                   aria-label="Rechercher une formation">
+        </div>
+
+        <!-- Filtres catégories -->
+        <div class="filter-chips" role="group" aria-label="Filtres par catégorie">
+            <button class="filter-chip active" data-filter="all">Toutes</button>
+            <button class="filter-chip" data-filter="management">Management</button>
+            <button class="filter-chip" data-filter="digital">Digital</button>
+            <button class="filter-chip" data-filter="communication">Communication</button>
+            <button class="filter-chip" data-filter="finance">Finance</button>
+        </div>
+
+        <!-- Toggle vue -->
+        <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+            <button class="view-btn active" id="gridViewBtn" title="Vue grille" aria-pressed="true">
+                <i class="fa-solid fa-grip"></i>
+            </button>
+            <button class="view-btn" id="listViewBtn" title="Vue liste" aria-pressed="false">
+                <i class="fa-solid fa-list"></i>
+            </button>
+        </div>
+
+    </div>
 </div>
+
+<!-- ══════════════════════════════════════════════════
+     GRILLE FORMATIONS
+══════════════════════════════════════════════════ -->
+<section class="formations-section" aria-label="Liste des formations">
+    <div class="formations-section__inner">
+
+        <!-- Méta résultats -->
+        <div class="results-meta" id="resultsMeta" aria-live="polite">
+            <strong id="resultsCount">{{ formations|length }}</strong>
+            formation{{ formations|length|pluralize }} disponible{{ formations|length|pluralize }}
+        </div>
+
+        <!-- Grille -->
+        <div class="formations-grid" id="formationsGrid">
+
+            {% for formation in formations %}
+            <article class="f-card k-reveal k-reveal-d{{ forloop.counter0|divisibleby:3|yesno:"1,2,3" }}"
+                     data-nom="{{ formation.nom|lower }}"
+                     data-categorie="{{ formation.categorie|default:'general'|lower }}"
+                     aria-label="Formation : {{ formation.nom }}">
+
+                <!-- Image -->
+                <div class="f-card__img-wrap">
+                    {% if formation.image %}
+                    <img src="{{ formation.image.url }}"
+                         alt="{{ formation.nom }}"
+                         class="f-card__img"
+                         loading="lazy">
+                    {% else %}
+                    <img src="{% static 'images/default_formation.jpg' %}"
+                         alt="{{ formation.nom }}"
+                         class="f-card__img"
+                         loading="lazy">
+                    {% endif %}
+                    <div class="f-card__img-overlay"></div>
+
+                    <!-- Badge catégorie -->
+                    {% if formation.categorie %}
+                    <span class="f-card__category">{{ formation.categorie }}</span>
+                    {% endif %}
+
+                    <!-- Badge Nouveau -->
+                    {% if formation.est_nouveau %}
+                    <span class="f-card__new">Nouveau</span>
+                    {% endif %}
+                </div>
+
+                <!-- Corps -->
+                <div class="f-card__body">
+                    <h2 class="f-card__title">{{ formation.nom }}</h2>
+                    <p class="f-card__desc">{{ formation.description|truncatewords:22 }}</p>
+
+                    <!-- Meta -->
+                    <div class="f-card__meta">
+                        {% if formation.duree %}
+                        <div class="f-card__meta-item">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ formation.duree }}
+                        </div>
+                        {% endif %}
+                        {% if formation.format %}
+                        <div class="f-card__meta-item">
+                            <i class="fa-solid fa-location-dot"></i>
+                            {{ formation.format }}
+                        </div>
+                        {% endif %}
+                        {% if formation.niveau %}
+                        <div class="f-card__meta-item">
+                            <i class="fa-solid fa-signal"></i>
+                            {{ formation.niveau }}
+                        </div>
+                        {% endif %}
+                        {% if formation.places_restantes %}
+                        <div class="f-card__meta-item" style="color: {% if formation.places_restantes <= 3 %}#e05555{% else %}var(--k-white-60){% endif %};">
+                            <i class="fa-solid fa-users" style="color:inherit;"></i>
+                            {{ formation.places_restantes }} place{{ formation.places_restantes|pluralize }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="f-card__footer">
+                    <div>
+                        {% if formation.prix %}
+                        <div class="f-card__price">{{ formation.prix|floatformat:0 }} FCFA</div>
+                        <div class="f-card__price-label">Par participant</div>
+                        {% else %}
+                        <div class="f-card__price">Sur devis</div>
+                        <div class="f-card__price-label">Contactez-nous</div>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'formation_detail' formation.id %}"
+                       class="f-card__cta"
+                       aria-label="Voir les détails de {{ formation.nom }}">
+                        Voir détails
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+            </article>
+            {% empty %}
+
+            <!-- Aucune formation en BDD -->
+            <div class="formations-empty" style="display:block;grid-column:1/-1;">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h3>Aucune formation disponible</h3>
+                <p>Nos programmes arrivent bientôt. Revenez très prochainement ou contactez-nous directement.</p>
+                <a href="{% url 'contact' %}" class="k-btn k-btn-primary" style="margin-top:1.5rem;display:inline-flex;">
+                    Nous contacter
+                </a>
+            </div>
+
+            {% endfor %}
+        </div>
+
+        <!-- Message aucun résultat (recherche JS) -->
+        <div class="formations-empty" id="noResults">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <h3>Aucun résultat trouvé</h3>
+            <p>Essayez un autre mot-clé ou réinitialisez les filtres.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CTA FORMATION SUR MESURE
+══════════════════════════════════════════════════ -->
+<section class="formations-cta" aria-label="Formation sur mesure">
+    <div class="formations-cta__inner">
+        <div class="k-tag k-reveal" style="justify-content:center;">Besoin spécifique ?</div>
+        <h2 class="formations-cta__title k-reveal k-reveal-d1">
+            Vous ne trouvez pas<br>ce qu'il vous faut ?
+        </h2>
+        <p class="formations-cta__sub k-reveal k-reveal-d2">
+            KRAAK Consulting conçoit des programmes de formation
+            <strong style="color:var(--k-white);">100% sur mesure</strong> adaptés
+            à vos équipes, vos objectifs et votre secteur d'activité.
+        </p>
+        <div class="formations-cta__btns k-reveal k-reveal-d3">
+            <a href="#" class="k-btn k-btn-primary">
+                <i class="fa-solid fa-paper-plane"></i>
+                Demander un programme sur mesure
+            </a>
+            <a href="#" class="k-btn k-btn-outline">
+                <i class="fa-solid fa-arrow-left"></i>
+                Retour à l'accueil
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(() => {
+    const grid        = document.getElementById('formationsGrid');
+    const searchInput = document.getElementById('formationSearch');
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const noResults   = document.getElementById('noResults');
+    const countEl     = document.getElementById('resultsCount');
+    const gridBtn     = document.getElementById('gridViewBtn');
+    const listBtn     = document.getElementById('listViewBtn');
+    const cards       = grid ? [...grid.querySelectorAll('.f-card')] : [];
+
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    /* ── Filtrage combiné (chips + recherche) ── */
+    function applyFilters() {
+        let visible = 0;
+
+        cards.forEach(card => {
+            const nom  = card.dataset.nom || '';
+            const cat  = card.dataset.categorie || '';
+            const matchFilter = currentFilter === 'all' || cat.includes(currentFilter);
+            const matchSearch = nom.includes(currentSearch.toLowerCase().trim());
+
+            const show = matchFilter && matchSearch;
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        // Compteur résultats
+        if (countEl) countEl.textContent = visible;
+
+        // Message vide
+        if (noResults) noResults.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    /* ── Chips de filtre ── */
+    filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            filterChips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentFilter = chip.dataset.filter;
+            applyFilters();
+        });
+    });
+
+    /* ── Recherche en temps réel ── */
+    if (searchInput) {
+        searchInput.addEventListener('input', e => {
+            currentSearch = e.target.value;
+            applyFilters();
+        });
+    }
+
+    /* ── Toggle vue grille / liste ── */
+    function setView(mode) {
+        if (!grid) return;
+        const isList = mode === 'list';
+        grid.classList.toggle('list-view', isList);
+        if (gridBtn) { gridBtn.classList.toggle('active', !isList); gridBtn.setAttribute('aria-pressed', !isList); }
+        if (listBtn) { listBtn.classList.toggle('active',  isList); listBtn.setAttribute('aria-pressed',  isList); }
+        localStorage.setItem('kraak_view', mode);
+    }
+
+    if (gridBtn) gridBtn.addEventListener('click', () => setView('grid'));
+    if (listBtn) listBtn.addEventListener('click', () => setView('list'));
+
+    // Restaurer la préférence
+    const savedView = localStorage.getItem('kraak_view');
+    if (savedView) setView(savedView);
+
+})();
+</script>
 {% endblock %}

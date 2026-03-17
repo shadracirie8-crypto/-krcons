@@ -1,126 +1,171 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from .models import Formation, Etudiant, Inscription, Session
-from .forms import InscriptionForm
+from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from .models import Payment
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 
-# Tu peux créer un modèle Payment si tu veux stocker l’historique
-from .models import Payment
+# ❌ Avant — import incomplet
+from .models import Formation, Inscription
 
+# ✅ Après — tous les modèles nécessaires
+from .models import Formation, Session, Etudiant, Inscription, Paiement, Payment, Formateur # adapte selon tes formulaires
+
+
+# ══════════════════════════════════════════════
+#  PAGES PRINCIPALES
+# ══════════════════════════════════════════════
 
 def home_view(request):
-    return render(request, 'formation/home.html')
+    formations = Formation.objects.all()[:3]   # 3 formations en vedette
+    return render(request, 'formation/home.html', {'formations': formations})
+
+
+def presentation_view(request):
+    """Page À propos / Présentation de KRAAK."""
+    return render(request, 'formation/presentation.html')
+
+
+def services_view(request):
+    """Page Services de KRAAK."""
+    return render(request, 'formation/services.html')
+
+
+def evenements_view(request):
+    """Page Événements et calendrier."""
+    return render(request, 'formation/evenements.html')
+
+
+def contact_view(request):
+    """Page Contact avec formulaire."""
+    if request.method == 'POST':
+        # Traitement du formulaire de contact
+        nom     = request.POST.get('nom', '').strip()
+        email   = request.POST.get('email', '').strip()
+        message = request.POST.get('message', '').strip()
+
+        if nom and email and message:
+            # TODO : envoyer un email ou enregistrer en BDD
+            messages.success(request, 'Votre message a bien été envoyé. Nous vous répondrons sous 24h.')
+            return redirect('contact')
+        else:
+            messages.error(request, 'Veuillez remplir tous les champs.')
+
+    return render(request, 'formation/contact.html')
+
+
+# ══════════════════════════════════════════════
+#  FORMATIONS
+# ══════════════════════════════════════════════
 
 def formations_view(request):
     formations = Formation.objects.all()
     return render(request, 'formation/formations.html', {'formations': formations})
 
+
 def formation_detail_view(request, id):
     formation = get_object_or_404(Formation, id=id)
-    return render(request, 'formation/formation_detail.html', {'formation': formation})
 
-def inscription_view(request, formation_id=None):
-    session = None
+    # Formations similaires — pas de catégorie, on prend juste les autres
+    formations_similaires = Formation.objects.exclude(id=id)[:3]
 
-    # 🔹 Si on reçoit une formation, on récupère la session liée
-    if formation_id:
-        session = Session.objects.filter(formation_id=formation_id).first()
+    # Sessions disponibles pour cette formation
+    sessions = Session.objects.filter(formation=formation)
+
+    return render(request, 'formation/formation_detail.html', {
+        'formation': formation,
+        'formations_similaires': formations_similaires,
+        'sessions': sessions,
+    })
+
+# ══════════════════════════════════════════════
+#  INSCRIPTION
+# ══════════════════════════════════════════════
+
+def inscription_view(request, formation_id):
+    formation = get_object_or_404(Formation, id=formation_id)
 
     if request.method == 'POST':
         form = InscriptionForm(request.POST)
         if form.is_valid():
-            matricule = form.cleaned_data['matricule']
-
-            # 🔹 Créer ou récupérer l’étudiant
-            etudiant, created = Etudiant.objects.get_or_create(
-                matricule=matricule,
-                defaults={
-                    'nom': form.cleaned_data['nom'],
-                    'prenom': form.cleaned_data['prenom'],
-                    'telephone': form.cleaned_data['telephone'],
-                    'adresse': form.cleaned_data['adresse']
-                }
-            )
-
-            # ✅ Récupération correcte de la session sélectionnée
-            session_id = form.cleaned_data['session'].id if hasattr(form.cleaned_data['session'], 'id') else form.cleaned_data['session']
-            session_selectionnee = get_object_or_404(Session, id=session_id)
-
-            # 🔹 Vérifier si l’étudiant est déjà inscrit à cette session
-            deja_inscrit = Inscription.objects.filter(
-                etudiant=etudiant,
-                session=session_selectionnee
-            ).exists()
-
-            if deja_inscrit:
-                form.add_error(None, "⚠️ Cet étudiant est déjà inscrit à cette session.")
-            else:
-                Inscription.objects.create(
-                    etudiant=etudiant,
-                    session=session_selectionnee
-                )
-                return redirect('success_page')
+            inscription = form.save(commit=False)
+            inscription.formation = formation
+            inscription.save()
+            messages.success(request, 'Votre inscription a bien été enregistrée !')
+            return redirect('success_page')
     else:
-        # Préremplir la session si disponible
-        if session:
-            form = InscriptionForm(initial={'session': session})
-        else:
-            form = InscriptionForm()
+        form = InscriptionForm()
 
-    return render(request, 'formation/inscription.html', {'form': form, 'session': session})
+    return render(request, 'formation/inscription.html', {
+        'form': form,
+        'formation': formation,
+    })
+
+
+# ══════════════════════════════════════════════
+#  PAIEMENT
+# ══════════════════════════════════════════════
+
+def paiement_view(request):
+    error = None
+
+    if request.method == 'POST':
+        nom     = request.POST.get('nom', '').strip()
+        montant = request.POST.get('montant', '').strip()
+        methode = request.POST.get('methode', '')
+
+        if not nom or not montant:
+            error = 'Veuillez remplir tous les champs obligatoires.'
+        else:
+            try:
+                montant_int = int(montant)
+                if montant_int < 1000:
+                    error = 'Le montant minimum est de 1 000 FCFA.'
+                else:
+                    # TODO : intégrer la passerelle de paiement (CinetPay, Wave, etc.)
+                    return redirect('success_page')
+            except ValueError:
+                error = 'Le montant saisi est invalide.'
+
+    return render(request, 'formation/paiement.html', {'error': error})
+
 
 def success_page(request):
+    """Page de confirmation après paiement ou inscription."""
     return render(request, 'formation/success.html')
 
 
-def paiement_view(request):
-    if request.method == 'POST':
-        nom = request.POST.get('nom')
-        montant = request.POST.get('montant')
-        methode = request.POST.get('methode')
-        momo_number = request.POST.get('momo_number')
+# ══════════════════════════════════════════════
+#  ASSISTANCE & POLITIQUE
+# ══════════════════════════════════════════════
 
-        # ✅ Validation simple
-        if not nom or not montant:
-            return render(request, 'formation/paiement.html', {'error': "Veuillez remplir tous les champs."})
-
-        if methode == 'momo' and not momo_number:
-            return render(request, 'formation/paiement.html', {'error': "Veuillez entrer votre numéro Mobile Money."})
-
-        # Ici, tu appellerais l'API Mobile Money (Orange / Moov / MTN) en sandbox
-        # Pour le test, nous allons simuler le paiement
-        paiement_reussi = False
-
-        if methode == 'momo':
-            # Simulation : Si le numéro commence par 225, paiement réussi
-            if momo_number.startswith('225'):
-                paiement_reussi = True
-            else:
-                paiement_reussi = False
-        elif methode == 'carte':
-            # Simulation paiement carte
-            paiement_reussi = True  # toujours vrai pour test
-
-        # 🔹 Enregistrer le paiement dans la base
-        Payment.objects.create(
-            nom=nom,
-            montant=montant,
-            methode=methode,
-            numero_momo=momo_number if methode == 'momo' else None,
-            statut='Réussi' if paiement_reussi else 'Échoué'
-        )
-
-        if paiement_reussi:
-            messages.success(request, "Paiement effectué avec succès ! ✅")
-            return redirect('success_page')  # ou une page de confirmation
-        else:
-            return render(request, 'formation/paiement.html', {'error': "Le paiement a échoué. Veuillez réessayer."})
-
-    return render(request, 'formation/paiement.html')
+def assistance(request):
+    return render(request, 'formation/contact.html')
 
 
 def politique_confidentialite(request):
-    return render(request, 'formation/politique_confidentialite.html')
+    return render(request, 'formation/politique.html')
 
-def presentation_view(request):
-    return render(request, 'formation/presentation.html')
+
+# ══════════════════════════════════════════════
+#  AUTHENTIFICATION
+# ══════════════════════════════════════════════
+
+def login_view(request):
+    error = None
+
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        user = authenticate(request, username=username, password=password)
+
+        if user is not None:
+            login(request, user)
+            return redirect('home')
+        else:
+            error = 'Identifiants incorrects. Veuillez réessayer.'
+
+    return render(request, 'login.html', {'error': error})
+
+
+def logout_view(request):
+    logout(request)
+    return redirect('home')

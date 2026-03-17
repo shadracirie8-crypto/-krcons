@@ -1,61 +1,1093 @@
 {% extends 'base.html' %}
 {% load static %}
-
-{% block title %}Inscription{% endblock %}
-
+ 
+{% block title %}Inscription — KRAAK Consulting{% endblock %}
+ 
+{% block extra_css %}
+ 
+/* ═══════════════════════════════════════════════
+   HERO INSCRIPTION
+═══════════════════════════════════════════════ */
+.inscription-hero {
+    background: var(--k-dark);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 5rem 2.5rem 3.5rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+.inscription-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 50% 60% at 50% 100%, rgba(201,168,76,0.07), transparent);
+    pointer-events: none;
+}
+/* Grille décorative légère */
+.inscription-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(var(--k-gold-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--k-gold-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.2;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+}
+.inscription-hero__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+}
+ 
+/* ═══════════════════════════════════════════════
+   LAYOUT PRINCIPAL
+═══════════════════════════════════════════════ */
+.inscription-layout {
+    background: var(--k-black);
+    padding: 5rem 2.5rem 7rem;
+    min-height: 60vh;
+}
+.inscription-layout__inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 5rem;
+    align-items: start;
+}
+ 
+/* ═══════════════════════════════════════════════
+   STEPPER (indicateur d'étapes)
+═══════════════════════════════════════════════ */
+.k-stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 3rem;
+    position: relative;
+}
+.stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    position: relative;
+    cursor: default;
+}
+/* Ligne de connexion entre étapes */
+.stepper-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: calc(50% + 18px);
+    right: calc(-50% + 18px);
+    height: 1px;
+    background: var(--k-gold-line);
+    transition: background 0.4s;
+    z-index: 0;
+}
+.stepper-step.completed:not(:last-child)::after {
+    background: var(--k-gold);
+}
+ 
+.stepper-step__circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--k-gold-line);
+    background: var(--k-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--k-white-30);
+    transition: background 0.35s, border-color 0.35s, color 0.35s;
+    z-index: 1;
+    position: relative;
+}
+.stepper-step.active .stepper-step__circle {
+    background: var(--k-gold);
+    border-color: var(--k-gold);
+    color: var(--k-black);
+    box-shadow: 0 0 0 4px rgba(201,168,76,0.15);
+}
+.stepper-step.completed .stepper-step__circle {
+    background: rgba(201,168,76,0.15);
+    border-color: var(--k-gold);
+    color: var(--k-gold);
+}
+ 
+.stepper-step__label {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    text-align: center;
+    transition: color 0.3s;
+    white-space: nowrap;
+}
+.stepper-step.active .stepper-step__label { color: var(--k-gold); }
+.stepper-step.completed .stepper-step__label { color: var(--k-white-60); }
+ 
+/* ═══════════════════════════════════════════════
+   FORMULAIRE KRAAK
+═══════════════════════════════════════════════ */
+.k-form-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+}
+ 
+/* En-tête de la carte formulaire */
+.k-form-card__header {
+    padding: 1.8rem 2.2rem;
+    border-bottom: 1px solid var(--k-gold-line);
+    background: linear-gradient(135deg, rgba(201,168,76,0.06), transparent);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.k-form-card__header-icon {
+    width: 38px; height: 38px;
+    background: var(--k-gold-dim);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--k-gold);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+.k-form-card__header-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--k-white);
+    margin-bottom: 0.1rem;
+}
+.k-form-card__header-sub {
+    font-size: 0.75rem;
+    color: var(--k-white-30);
+}
+ 
+/* Corps du formulaire */
+.k-form-card__body {
+    padding: 2.2rem;
+}
+ 
+/* Étapes (panneaux) */
+.form-step { display: none; }
+.form-step.active { display: block; }
+ 
+/* Titre d'étape */
+.step-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.step-title::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--k-gold-line);
+}
+ 
+/* Grille de champs */
+.k-fields-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+}
+.k-field-full { margin-bottom: 1.2rem; }
+ 
+/* Groupe champ */
+.k-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    position: relative;
+}
+.k-field__label {
+    font-size: 0.67rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.k-field__label .required-star {
+    color: var(--k-gold);
+    font-size: 0.8rem;
+    line-height: 1;
+}
+ 
+/* Inputs Django Form — les widgets Django reçoivent une classe via le form Python
+   On cible aussi input/select/textarea génériques pour couvrir tous les cas */
+.k-field input,
+.k-field select,
+.k-field textarea,
+.k-field .k-form-input,
+.k-form-card input[type="text"],
+.k-form-card input[type="email"],
+.k-form-card input[type="tel"],
+.k-form-card input[type="number"],
+.k-form-card select,
+.k-form-card textarea {
+    background: var(--k-surface);
+    border: 1px solid rgba(244,241,232,0.1);
+    border-radius: var(--k-radius);
+    color: var(--k-white);
+    padding: 0.82rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+}
+.k-form-card select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    cursor: pointer;
+}
+.k-form-card textarea { resize: vertical; min-height: 100px; line-height: 1.65; }
+.k-form-card input::placeholder,
+.k-form-card textarea::placeholder { color: var(--k-white-30); }
+.k-form-card input:focus,
+.k-form-card select:focus,
+.k-form-card textarea:focus {
+    border-color: var(--k-gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+}
+ 
+/* État d'erreur */
+.k-form-card input.is-invalid,
+.k-form-card select.is-invalid,
+.k-form-card textarea.is-invalid,
+.k-field--error input,
+.k-field--error select,
+.k-field--error textarea {
+    border-color: #e05555;
+    box-shadow: 0 0 0 3px rgba(224,85,85,0.1);
+}
+ 
+/* Messages d'erreur par champ (Django form errors) */
+.k-field__errors {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+.k-field__error-msg {
+    font-size: 0.75rem;
+    color: #f08888;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.k-field__error-msg i { font-size: 0.65rem; flex-shrink: 0; }
+ 
+/* Erreurs globales Django (non_field_errors) */
+.k-form-alert {
+    background: rgba(224,85,85,0.1);
+    border: 1px solid rgba(224,85,85,0.3);
+    border-left: 3px solid #e05555;
+    border-radius: var(--k-radius);
+    padding: 1rem 1.2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+}
+.k-form-alert i { color: #e05555; margin-top: 0.1rem; flex-shrink: 0; }
+.k-form-alert p { font-size: 0.88rem; color: #f08888; margin: 0; line-height: 1.5; }
+.k-form-alert p strong { color: var(--k-white); }
+ 
+/* Succès */
+.k-form-alert--success {
+    background: rgba(76,175,120,0.1);
+    border-color: rgba(76,175,120,0.3);
+    border-left-color: #4caf78;
+}
+.k-form-alert--success i { color: #6dd49a; }
+.k-form-alert--success p { color: #6dd49a; }
+ 
+/* Navigation entre étapes */
+.form-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.2rem;
+    padding-top: 1.8rem;
+    border-top: 1px solid rgba(244,241,232,0.06);
+    flex-wrap: wrap;
+}
+.form-nav__back {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--k-white-60);
+    background: none;
+    border: 1px solid var(--k-gold-line);
+    border-radius: var(--k-radius);
+    padding: 0.7rem 1.3rem;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: 'DM Sans', sans-serif;
+}
+.form-nav__back:hover { color: var(--k-white); border-color: var(--k-white-30); }
+.form-nav__next,
+.form-nav__submit {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--k-gold);
+    color: var(--k-black);
+    border: none;
+    border-radius: var(--k-radius);
+    padding: 0.85rem 1.8rem;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+}
+.form-nav__next:hover,
+.form-nav__submit:hover {
+    background: var(--k-gold-light);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(201,168,76,0.28);
+}
+ 
+/* Pied de formulaire — infos de sécurité */
+.form-footer {
+    padding: 1.2rem 2.2rem;
+    border-top: 1px solid rgba(244,241,232,0.06);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: rgba(9,9,10,0.3);
+}
+.form-footer i { color: var(--k-gold); font-size: 0.8rem; flex-shrink: 0; }
+.form-footer span {
+    font-size: 0.72rem;
+    color: var(--k-white-30);
+    line-height: 1.4;
+}
+ 
+/* ═══════════════════════════════════════════════
+   SIDEBAR DROITE — RÉCAPITULATIF + AVANTAGES
+═══════════════════════════════════════════════ */
+.inscription-sidebar {
+    position: sticky;
+    top: 8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+ 
+/* Carte récap formation (si contexte formation) */
+.recap-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.recap-card__top {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), transparent);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 1.4rem 1.6rem;
+}
+.recap-card__label {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    margin-bottom: 0.4rem;
+}
+.recap-card__name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--k-white);
+    line-height: 1.3;
+}
+.recap-card__body { padding: 1.4rem 1.6rem; }
+.recap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(244,241,232,0.05);
+}
+.recap-row:last-child { border-bottom: none; }
+.recap-row__key {
+    color: var(--k-white-60);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.recap-row__key i { color: var(--k-gold); font-size: 0.72rem; width: 14px; text-align: center; }
+.recap-row__val { color: var(--k-white); font-weight: 400; }
+ 
+/* Carte avantages */
+.advantages-card {
+    background: var(--k-dark);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    padding: 1.6rem;
+}
+.advantages-card__title {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.advantages-card__title::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--k-gold-line);
+}
+.advantage-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(244,241,232,0.04);
+}
+.advantage-item:last-child { border-bottom: none; }
+.advantage-item i {
+    color: var(--k-gold);
+    font-size: 0.8rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+    width: 14px;
+    text-align: center;
+}
+.advantage-item span {
+    font-size: 0.83rem;
+    color: var(--k-white-60);
+    line-height: 1.55;
+}
+.advantage-item span strong { color: var(--k-white); font-weight: 500; }
+ 
+/* Carte contact rapide */
+.quick-contact {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    padding: 1.4rem 1.6rem;
+    text-align: center;
+}
+.quick-contact__label {
+    font-size: 0.72rem;
+    color: var(--k-white-60);
+    margin-bottom: 0.8rem;
+    line-height: 1.5;
+}
+.quick-contact__btns { display: flex; gap: 0.5rem; }
+.quick-contact__btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.55rem 0.5rem;
+    border-radius: var(--k-radius);
+    transition: background 0.2s, color 0.2s;
+}
+.quick-contact__btn--wa {
+    background: rgba(37,211,102,0.12);
+    color: #25d366;
+    border: 1px solid rgba(37,211,102,0.25);
+}
+.quick-contact__btn--wa:hover { background: rgba(37,211,102,0.22); color: #25d366; }
+.quick-contact__btn--tel {
+    background: var(--k-gold-dim);
+    color: var(--k-gold);
+    border: 1px solid var(--k-gold-line);
+}
+.quick-contact__btn--tel:hover { background: rgba(201,168,76,0.25); color: var(--k-gold); }
+ 
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .inscription-layout__inner { grid-template-columns: 1fr; gap: 3rem; }
+    .inscription-sidebar { position: static; }
+}
+@media (max-width: 640px) {
+    .inscription-hero { padding: 4rem 1.2rem 3rem; }
+    .inscription-layout { padding: 3rem 1.2rem 5rem; }
+    .k-fields-row { grid-template-columns: 1fr; }
+    .k-form-card__body { padding: 1.5rem; }
+    .k-form-card__header { padding: 1.3rem 1.5rem; }
+    .form-footer { padding: 1rem 1.5rem; }
+    .k-stepper { gap: 0; }
+    .stepper-step__label { font-size: 0.55rem; }
+}
+ 
+{% endblock %}
+ 
+ 
 {% block content %}
-<div class="container py-5">
-  <h2 class="text-center text-primary mb-4">Formulaire d’inscription</h2>
-
-  <div class="card shadow-lg p-4">
-    <form method="POST" novalidate>
-      {% csrf_token %}
-      
-      <!-- 🔹 Affichage des erreurs globales (ex: déjà inscrit) -->
-      {% if form.non_field_errors %}
-        <div class="alert alert-warning">
-          {{ form.non_field_errors }}
+ 
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<header class="inscription-hero">
+    <div class="inscription-hero__inner">
+        <div class="k-tag k-reveal" style="justify-content:center;">Rejoindre KRAAK</div>
+        <h1 class="k-heading k-heading-lg k-reveal k-reveal-d1">
+            Formulaire<br>d'<span class="k-gold">inscription.</span>
+        </h1>
+        <div class="k-divider k-reveal k-reveal-d2" style="margin: 1.2rem auto;"></div>
+        <p class="k-body k-reveal k-reveal-d3" style="max-width:480px; margin: 0 auto;">
+            Remplissez ce formulaire pour rejoindre l'un de nos programmes.
+            Notre équipe vous contactera sous <strong style="color:var(--k-white);">24 heures</strong>.
+        </p>
+    </div>
+</header>
+ 
+<!-- ══════════════════════════════════════════════════
+     LAYOUT PRINCIPAL
+══════════════════════════════════════════════════ -->
+<div class="inscription-layout">
+    <div class="inscription-layout__inner">
+ 
+        <!-- ── FORMULAIRE ── -->
+        <div>
+ 
+            <!-- Stepper -->
+            <div class="k-stepper k-reveal" aria-label="Étapes du formulaire" role="list">
+                <div class="stepper-step active" id="step-indicator-1" role="listitem">
+                    <div class="stepper-step__circle" aria-current="step">1</div>
+                    <div class="stepper-step__label">Identité</div>
+                </div>
+                <div class="stepper-step" id="step-indicator-2" role="listitem">
+                    <div class="stepper-step__circle">2</div>
+                    <div class="stepper-step__label">Contact</div>
+                </div>
+                <div class="stepper-step" id="step-indicator-3" role="listitem">
+                    <div class="stepper-step__circle">3</div>
+                    <div class="stepper-step__label">Formation</div>
+                </div>
+                <div class="stepper-step" id="step-indicator-4" role="listitem">
+                    <div class="stepper-step__circle"><i class="fa-solid fa-check" style="font-size:0.65rem;"></i></div>
+                    <div class="stepper-step__label">Confirmation</div>
+                </div>
+            </div>
+ 
+            <!-- Carte formulaire -->
+            <div class="k-form-card k-reveal k-reveal-d1">
+ 
+                <!-- En-tête -->
+                <div class="k-form-card__header">
+                    <div class="k-form-card__header-icon" id="formStepIcon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <div class="k-form-card__header-title" id="formStepTitle">Informations personnelles</div>
+                        <div class="k-form-card__header-sub" id="formStepSub">Étape 1 sur 3 — Renseignez vos informations d'identité</div>
+                    </div>
+                </div>
+ 
+                <!-- Corps -->
+                <div class="k-form-card__body">
+ 
+                    <!-- ── Erreurs globales Django ── -->
+                    {% if form.non_field_errors %}
+                    <div class="k-form-alert" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <p>{% for error in form.non_field_errors %}<strong>{{ error }}</strong>{% endfor %}</p>
+                    </div>
+                    {% endif %}
+ 
+                    <!-- ── Messages Django (success/error) ── -->
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="k-form-alert {% if message.tags == 'success' %}k-form-alert--success{% endif %}" role="alert">
+                        <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i>
+                        <p>{{ message }}</p>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+ 
+                    <form method="POST" novalidate id="inscriptionForm">
+                        {% csrf_token %}
+ 
+                        <!-- ════════════════════
+                             ÉTAPE 1 — IDENTITÉ
+                        ════════════════════ -->
+                        <div class="form-step active" id="form-step-1">
+                            <div class="step-title">Identité</div>
+ 
+                            <div class="k-fields-row">
+ 
+                                <!-- Nom -->
+                                <div class="k-field {% if form.nom.errors %}k-field--error{% endif %}">
+                                    <label class="k-field__label" for="{{ form.nom.id_for_label }}">
+                                        Nom <span class="required-star">*</span>
+                                    </label>
+                                    {{ form.nom }}
+                                    {% if form.nom.errors %}
+                                    <div class="k-field__errors">
+                                        {% for error in form.nom.errors %}
+                                        <span class="k-field__error-msg">
+                                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+ 
+                                <!-- Prénom -->
+                                <div class="k-field {% if form.prenom.errors %}k-field--error{% endif %}">
+                                    <label class="k-field__label" for="{{ form.prenom.id_for_label }}">
+                                        Prénom <span class="required-star">*</span>
+                                    </label>
+                                    {{ form.prenom }}
+                                    {% if form.prenom.errors %}
+                                    <div class="k-field__errors">
+                                        {% for error in form.prenom.errors %}
+                                        <span class="k-field__error-msg">
+                                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+ 
+                            </div>
+ 
+                            <!-- Matricule -->
+                            <div class="k-field-full">
+                                <div class="k-field {% if form.matricule.errors %}k-field--error{% endif %}">
+                                    <label class="k-field__label" for="{{ form.matricule.id_for_label }}">
+                                        Matricule <span class="required-star">*</span>
+                                    </label>
+                                    {{ form.matricule }}
+                                    {% if form.matricule.errors %}
+                                    <div class="k-field__errors">
+                                        {% for error in form.matricule.errors %}
+                                        <span class="k-field__error-msg">
+                                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+ 
+                            <div class="form-nav">
+                                <span></span>
+                                <button type="button" class="form-nav__next" onclick="goToStep(2)">
+                                    Continuer <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+ 
+                        <!-- ════════════════════
+                             ÉTAPE 2 — CONTACT
+                        ════════════════════ -->
+                        <div class="form-step" id="form-step-2">
+                            <div class="step-title">Coordonnées</div>
+ 
+                            <!-- Téléphone -->
+                            <div class="k-field-full">
+                                <div class="k-field {% if form.telephone.errors %}k-field--error{% endif %}">
+                                    <label class="k-field__label" for="{{ form.telephone.id_for_label }}">
+                                        Téléphone <span class="required-star">*</span>
+                                    </label>
+                                    {{ form.telephone }}
+                                    {% if form.telephone.errors %}
+                                    <div class="k-field__errors">
+                                        {% for error in form.telephone.errors %}
+                                        <span class="k-field__error-msg">
+                                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+ 
+                            <!-- Adresse -->
+                            <div class="k-field-full">
+                                <div class="k-field {% if form.adresse.errors %}k-field--error{% endif %}">
+                                    <label class="k-field__label" for="{{ form.adresse.id_for_label }}">
+                                        Adresse <span class="required-star">*</span>
+                                    </label>
+                                    {{ form.adresse }}
+                                    {% if form.adresse.errors %}
+                                    <div class="k-field__errors">
+                                        {% for error in form.adresse.errors %}
+                                        <span class="k-field__error-msg">
+                                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+ 
+                            <div class="form-nav">
+                                <button type="button" class="form-nav__back" onclick="goToStep(1)">
+                                    <i class="fa-solid fa-arrow-left"></i> Retour
+                                </button>
+                                <button type="button" class="form-nav__next" onclick="goToStep(3)">
+                                    Continuer <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+ 
+                        <!-- ════════════════════
+                             ÉTAPE 3 — FORMATION
+                        ════════════════════ -->
+                        <div class="form-step" id="form-step-3">
+                            <div class="step-title">Choix de la formation</div>
+ 
+                            <!-- Session -->
+                            <div class="k-field-full">
+                                <div class="k-field {% if form.session.errors %}k-field--error{% endif %}">
+                                    <label class="k-field__label" for="{{ form.session.id_for_label }}">
+                                        Session souhaitée <span class="required-star">*</span>
+                                    </label>
+                                    {{ form.session }}
+                                    {% if form.session.errors %}
+                                    <div class="k-field__errors">
+                                        {% for error in form.session.errors %}
+                                        <span class="k-field__error-msg">
+                                            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+ 
+                            <!-- Champs supplémentaires éventuels du form Django -->
+                            {% for field in form %}
+                                {% if field.name not in 'nom,prenom,matricule,telephone,adresse,session' %}
+                                <div class="k-field-full">
+                                    <div class="k-field {% if field.errors %}k-field--error{% endif %}">
+                                        <label class="k-field__label" for="{{ field.id_for_label }}">
+                                            {{ field.label }}
+                                            {% if field.field.required %}<span class="required-star">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.errors %}
+                                        <div class="k-field__errors">
+                                            {% for error in field.errors %}
+                                            <span class="k-field__error-msg">
+                                                <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                                            </span>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+ 
+                            <!-- Consentement -->
+                            <div class="k-field-full" style="margin-top:0.5rem;">
+                                <label style="display:flex;align-items:flex-start;gap:0.8rem;cursor:pointer;">
+                                    <input type="checkbox" id="consentCheck" required
+                                           style="width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:var(--k-gold);">
+                                    <span style="font-size:0.82rem;color:var(--k-white-60);line-height:1.55;">
+                                        J'accepte la
+                                        <a href="{% url 'politique' %}" target="_blank"
+                                           style="color:var(--k-gold);text-decoration:none;border-bottom:1px solid var(--k-gold-line);">
+                                            politique de confidentialité
+                                        </a>
+                                        de KRAAK Consulting et consens au traitement de mes données personnelles
+                                        à des fins de gestion de ma formation.
+                                    </span>
+                                </label>
+                            </div>
+ 
+                            <div class="form-nav">
+                                <button type="button" class="form-nav__back" onclick="goToStep(2)">
+                                    <i class="fa-solid fa-arrow-left"></i> Retour
+                                </button>
+                                <button type="submit" class="form-nav__submit" id="submitBtn">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    Envoyer mon inscription
+                                </button>
+                            </div>
+                        </div>
+ 
+                    </form>
+                </div>
+ 
+                <!-- Pied de carte -->
+                <div class="form-footer">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Vos données sont protégées et ne seront jamais partagées sans votre consentement. Formulaire sécurisé HTTPS + CSRF.</span>
+                </div>
+            </div>
+ 
         </div>
-      {% endif %}
-      
-      <!-- 🔹 Champs du formulaire -->
-      <div class="row">
-        <div class="col-md-6 mb-3">
-          <label for="id_nom" class="form-label">Nom</label>
-          {{ form.nom }}
-        </div>
-        <div class="col-md-6 mb-3">
-          <label for="id_prenom" class="form-label">Prénom</label>
-          {{ form.prenom }}
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-md-6 mb-3">
-          <label for="id_matricule" class="form-label">Matricule</label>
-          {{ form.matricule }}
-        </div>
-        <div class="col-md-6 mb-3">
-          <label for="id_telephone" class="form-label">Téléphone</label>
-          {{ form.telephone }}
-        </div>
-      </div>
-
-      <div class="mb-3">
-        <label for="id_adresse" class="form-label">Adresse</label>
-        {{ form.adresse }}
-      </div>
-
-      <div class="mb-3">
-        <label for="id_session" class="form-label">Session</label>
-        {{ form.session }}
-      </div>
-
-      <!-- 🔹 Bouton d'envoi -->
-      <div class="text-center mt-4">
-        <button type="submit" class="btn btn-success px-4">S’inscrire</button>
-      </div>
-    </form>
-  </div>
+ 
+        <!-- ── SIDEBAR ── -->
+        <aside class="inscription-sidebar k-reveal k-reveal-d2" aria-label="Informations complémentaires">
+ 
+            <!-- Récapitulatif formation (si passage depuis la page detail) -->
+            {% if formation %}
+            <div class="recap-card">
+                <div class="recap-card__top">
+                    <div class="recap-card__label">Formation sélectionnée</div>
+                    <div class="recap-card__name">{{ formation.nom }}</div>
+                </div>
+                <div class="recap-card__body">
+                    {% if formation.duree %}
+                    <div class="recap-row">
+                        <span class="recap-row__key"><i class="fa-regular fa-clock"></i> Durée</span>
+                        <span class="recap-row__val">{{ formation.duree }}</span>
+                    </div>
+                    {% endif %}
+                    {% if formation.format %}
+                    <div class="recap-row">
+                        <span class="recap-row__key"><i class="fa-solid fa-location-dot"></i> Format</span>
+                        <span class="recap-row__val">{{ formation.format }}</span>
+                    </div>
+                    {% endif %}
+                    {% if formation.prix %}
+                    <div class="recap-row">
+                        <span class="recap-row__key"><i class="fa-solid fa-tag"></i> Tarif</span>
+                        <span class="recap-row__val" style="color:var(--k-gold);font-family:'Syne',sans-serif;font-weight:700;">
+                            {{ formation.prix|floatformat:0 }} FCFA
+                        </span>
+                    </div>
+                    {% endif %}
+                    {% if formation.prochaine_session %}
+                    <div class="recap-row">
+                        <span class="recap-row__key"><i class="fa-regular fa-calendar"></i> Session</span>
+                        <span class="recap-row__val">{{ formation.prochaine_session }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="recap-row">
+                        <span class="recap-row__key"><i class="fa-solid fa-certificate"></i> Certificat</span>
+                        <span class="recap-row__val" style="color:#6dd49a;">Inclus ✓</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+ 
+            <!-- Avantages -->
+            <div class="advantages-card">
+                <div class="advantages-card__title">Pourquoi KRAAK</div>
+                <div class="advantage-item">
+                    <i class="fa-solid fa-check"></i>
+                    <span><strong>Formateurs experts</strong> issus du terrain</span>
+                </div>
+                <div class="advantage-item">
+                    <i class="fa-solid fa-certificate"></i>
+                    <span><strong>Certificat numérique</strong> valorisable sur LinkedIn</span>
+                </div>
+                <div class="advantage-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Accès au <strong>réseau alumni KRAAK</strong></span>
+                </div>
+                <div class="advantage-item">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Remboursement à <strong>80%</strong> dans les 10 jours</span>
+                </div>
+                <div class="advantage-item">
+                    <i class="fa-solid fa-mobile-screen"></i>
+                    <span>Accès à l'<strong>application KRAAK</strong> inclus</span>
+                </div>
+                <div class="advantage-item">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Support dédié <strong>24h/24 · 7j/7</strong></span>
+                </div>
+            </div>
+ 
+            <!-- Contact rapide -->
+            <div class="quick-contact">
+                <div class="quick-contact__label">
+                    Une question avant de vous inscrire ?<br>Notre équipe vous répond rapidement.
+                </div>
+                <div class="quick-contact__btns">
+                    <a href="https://wa.me/225XXXXXXXXXX"
+                       target="_blank" rel="noopener"
+                       class="quick-contact__btn quick-contact__btn--wa">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                    <a href="tel:+225XXXXXXXXXX"
+                       class="quick-contact__btn quick-contact__btn--tel">
+                        <i class="fa-solid fa-phone"></i> Appeler
+                    </a>
+                </div>
+            </div>
+ 
+        </aside>
+    </div>
 </div>
+ 
+{% endblock %}
+ 
+ 
+{% block extra_js %}
+<script>
+(() => {
+    /* ── Config des étapes ── */
+    const steps = [
+        {
+            icon: 'fa-user',
+            title: 'Informations personnelles',
+            sub: 'Étape 1 sur 3 — Renseignez vos informations d\'identité',
+            fields: ['id_nom', 'id_prenom', 'id_matricule']
+        },
+        {
+            icon: 'fa-phone',
+            title: 'Coordonnées',
+            sub: 'Étape 2 sur 3 — Vos informations de contact',
+            fields: ['id_telephone', 'id_adresse']
+        },
+        {
+            icon: 'fa-graduation-cap',
+            title: 'Choix de la formation',
+            sub: 'Étape 3 sur 3 — Sélectionnez votre session',
+            fields: ['id_session', 'consentCheck']
+        }
+    ];
+ 
+    let currentStep = 1;
+ 
+    /* ── Navigation entre étapes ── */
+    window.goToStep = function(targetStep) {
+        // Validation de l'étape actuelle avant d'avancer
+        if (targetStep > currentStep) {
+            const config = steps[currentStep - 1];
+            let valid = true;
+            config.fields.forEach(fieldId => {
+                const el = document.getElementById(fieldId);
+                if (el && el.required !== false && !el.value.trim()) {
+                    el.style.borderColor = '#e05555';
+                    el.style.boxShadow = '0 0 0 3px rgba(224,85,85,0.1)';
+                    valid = false;
+                    // Reset sur input
+                    el.addEventListener('input', () => {
+                        el.style.borderColor = '';
+                        el.style.boxShadow = '';
+                    }, { once: true });
+                }
+            });
+            if (!valid) return;
+        }
+ 
+        // Cache l'étape courante
+        document.getElementById(`form-step-${currentStep}`).classList.remove('active');
+ 
+        // Met à jour les indicateurs stepper
+        for (let i = 1; i <= 4; i++) {
+            const indicator = document.getElementById(`step-indicator-${i}`);
+            indicator.classList.remove('active', 'completed');
+            if (i < targetStep) indicator.classList.add('completed');
+            if (i === targetStep) indicator.classList.add('active');
+        }
+ 
+        // Met à jour l'en-tête
+        if (targetStep <= 3) {
+            const cfg = steps[targetStep - 1];
+            document.getElementById('formStepIcon').innerHTML = `<i class="fa-solid ${cfg.icon}"></i>`;
+            document.getElementById('formStepTitle').textContent = cfg.title;
+            document.getElementById('formStepSub').textContent = cfg.sub;
+        }
+ 
+        // Affiche la nouvelle étape
+        currentStep = targetStep;
+        const newPanel = document.getElementById(`form-step-${currentStep}`);
+        if (newPanel) {
+            newPanel.classList.add('active');
+            newPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    };
+ 
+    /* ── Soumission finale — vérification du consentement ── */
+    const form = document.getElementById('inscriptionForm');
+    const submitBtn = document.getElementById('submitBtn');
+ 
+    if (form) {
+        form.addEventListener('submit', e => {
+            const consent = document.getElementById('consentCheck');
+            if (consent && !consent.checked) {
+                e.preventDefault();
+                consent.style.outline = '2px solid #e05555';
+                consent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            // Feedback visuel sur le bouton
+            if (submitBtn) {
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours…';
+                submitBtn.disabled = true;
+            }
+        });
+    }
+ 
+    /* ── Si des erreurs Django existent, revenir à la bonne étape ── */
+    const errorFields = document.querySelectorAll('.k-field--error input, .k-field--error select, .k-field--error textarea');
+    if (errorFields.length > 0) {
+        const firstErrorId = errorFields[0].id;
+        let targetStepNum = 1;
+        steps.forEach((s, i) => {
+            if (s.fields.includes(firstErrorId)) targetStepNum = i + 1;
+        });
+        // Aller directement à l'étape avec l'erreur (sans validation)
+        currentStep = 1;
+        for (let i = 1; i < targetStepNum; i++) {
+            document.getElementById(`step-indicator-${i}`).classList.remove('active');
+            document.getElementById(`step-indicator-${i}`).classList.add('completed');
+            document.getElementById(`form-step-${i}`).classList.remove('active');
+        }
+        document.getElementById(`form-step-${targetStepNum}`).classList.add('active');
+        document.getElementById(`step-indicator-${targetStepNum}`).classList.add('active');
+        currentStep = targetStepNum;
+        // Mise à jour header
+        const cfg = steps[targetStepNum - 1];
+        if (cfg) {
+            document.getElementById('formStepIcon').innerHTML = `<i class="fa-solid ${cfg.icon}"></i>`;
+            document.getElementById('formStepTitle').textContent = cfg.title;
+            document.getElementById('formStepSub').textContent = cfg.sub;
+        }
+    }
+ 
+})();
+</script>
 {% endblock %}

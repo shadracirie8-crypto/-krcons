@@ -1,0 +1,951 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Événements — KRAAK Consulting{% endblock %}
+
+{% block extra_css %}
+
+/* ═══════════════════════════════════════════════
+   HERO ÉVÉNEMENTS
+═══════════════════════════════════════════════ */
+.events-hero {
+    background: var(--k-dark);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 5.5rem 2.5rem 0;
+    position: relative;
+    overflow: hidden;
+}
+.events-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 55% 70% at 0% 60%, rgba(201,168,76,0.07), transparent),
+        radial-gradient(ellipse 40% 50% at 100% 20%, rgba(201,168,76,0.04), transparent);
+    pointer-events: none;
+}
+.events-hero__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 4rem;
+    position: relative; z-index: 1;
+}
+.events-hero__text { padding-bottom: 4.5rem; }
+
+/* Calendrier décoratif côté droit */
+.events-hero__cal {
+    align-self: stretch;
+    border-left: 1px solid var(--k-gold-line);
+    display: flex;
+    flex-direction: column;
+}
+.cal-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--k-gold-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(201,168,76,0.04);
+}
+.cal-header__month {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--k-white);
+}
+.cal-header__count {
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    background: var(--k-gold-dim);
+    border: 1px solid var(--k-gold-line);
+    padding: 0.22rem 0.7rem;
+    border-radius: 100px;
+}
+/* Prochains événements preview */
+.cal-events { flex: 1; }
+.cal-event-row {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.1rem 2rem;
+    border-bottom: 1px solid rgba(244,241,232,0.05);
+    transition: background 0.2s;
+}
+.cal-event-row:last-child { border-bottom: none; }
+.cal-event-row:hover { background: rgba(201,168,76,0.03); }
+.cal-event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 42px; flex-shrink: 0;
+    background: var(--k-gold-dim);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 3px;
+    padding: 0.4rem 0;
+}
+.cal-event-date__day {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--k-gold);
+    line-height: 1;
+}
+.cal-event-date__mon {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-top: 0.1rem;
+}
+.cal-event-info { flex: 1; min-width: 0; }
+.cal-event-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--k-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0.15rem;
+}
+.cal-event-meta { font-size: 0.72rem; color: var(--k-white-30); }
+.cal-event-badge {
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.55rem;
+    border-radius: 2px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.badge--gratuit { background: rgba(76,175,120,0.15); color: #6dd49a; }
+.badge--payant  { background: rgba(201,168,76,0.15);  color: var(--k-gold); }
+.badge--complet { background: rgba(244,241,232,0.06); color: var(--k-white-30); }
+
+/* ═══════════════════════════════════════════════
+   FILTRES
+═══════════════════════════════════════════════ */
+.events-bar {
+    background: var(--k-black);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 1.2rem 2.5rem;
+    position: sticky;
+    top: 62px;
+    z-index: 50;
+}
+.events-bar__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.filter-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.filter-chip {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    border: 1px solid rgba(244,241,232,0.12);
+    background: transparent;
+    color: var(--k-white-60);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+}
+.filter-chip:hover { border-color: var(--k-gold-line); color: var(--k-white); }
+.filter-chip.active {
+    background: var(--k-gold);
+    color: var(--k-black);
+    border-color: var(--k-gold);
+    font-weight: 600;
+}
+.events-bar__count {
+    margin-left: auto;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+}
+.events-bar__count strong { color: var(--k-gold); }
+
+/* ═══════════════════════════════════════════════
+   SECTION ÉVÉNEMENT VEDETTE
+═══════════════════════════════════════════════ */
+.events-featured {
+    background: var(--k-black);
+    padding: 5rem 2.5rem 0;
+}
+.events-featured__inner { max-width: 1300px; margin: 0 auto; }
+
+.featured-event {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--k-mid);
+    position: relative;
+}
+.featured-event__img-wrap {
+    position: relative;
+    overflow: hidden;
+    min-height: 380px;
+}
+.featured-event__img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: brightness(0.7);
+    transition: transform 0.6s var(--ease-out), filter 0.5s;
+}
+.featured-event:hover .featured-event__img-wrap img {
+    transform: scale(1.04);
+    filter: brightness(0.8);
+}
+.featured-event__img-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, transparent 60%, rgba(9,9,10,0.6));
+}
+.featured-event__img-tag {
+    position: absolute;
+    top: 1.5rem; left: 1.5rem;
+    background: var(--k-gold);
+    color: var(--k-black);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.75rem;
+    border-radius: 2px;
+}
+.featured-event__body {
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    justify-content: center;
+}
+.featured-event__date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+}
+.featured-event__date-badge::before {
+    content: '';
+    display: block;
+    width: 18px; height: 1px;
+    background: var(--k-gold);
+}
+.featured-event__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--k-white);
+}
+.featured-event__desc {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--k-white-60);
+}
+.featured-event__meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--k-gold-line);
+    border-bottom: 1px solid var(--k-gold-line);
+}
+.featured-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--k-white-60);
+}
+.featured-meta-item i { color: var(--k-gold); font-size: 0.75rem; }
+.featured-meta-item strong { color: var(--k-white); }
+.featured-event__actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════════════
+   GRILLE ÉVÉNEMENTS
+═══════════════════════════════════════════════ */
+.events-grid-section {
+    background: var(--k-black);
+    padding: 4rem 2.5rem 7rem;
+}
+.events-grid-section__inner { max-width: 1300px; margin: 0 auto; }
+
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+/* Carte événement */
+.event-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s var(--ease-out), box-shadow 0.35s, border-color 0.3s;
+    position: relative;
+}
+.event-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.4);
+    border-color: rgba(201,168,76,0.4);
+}
+
+/* Coin doré */
+.event-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 0 26px 26px 0;
+    border-color: transparent var(--k-gold) transparent transparent;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 2;
+}
+.event-card:hover::before { opacity: 1; }
+
+.event-card__img-wrap {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.event-card__img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%) brightness(0.78);
+    transition: filter 0.45s, transform 0.5s var(--ease-out);
+}
+.event-card:hover .event-card__img { filter: grayscale(0%) brightness(0.88); transform: scale(1.05); }
+.event-card__img-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(9,9,10,0.7) 0%, transparent 55%);
+}
+
+/* Date flottante sur l'image */
+.event-card__date-float {
+    position: absolute;
+    bottom: 1rem; left: 1rem;
+    background: rgba(9,9,10,0.88);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 3px;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    min-width: 48px;
+}
+.event-card__date-day {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--k-gold);
+    line-height: 1;
+}
+.event-card__date-mon {
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-top: 0.1rem;
+}
+
+/* Badge type */
+.event-card__type {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
+    border-radius: 2px;
+    z-index: 2;
+}
+.type--seminaire  { background: rgba(201,168,76,0.85); color: var(--k-black); }
+.type--webinar    { background: rgba(82,130,255,0.85); color: var(--k-white); }
+.type--workshop   { background: rgba(225,90,160,0.85); color: var(--k-white); }
+.type--conference { background: rgba(76,175,120,0.85); color: var(--k-black); }
+.type--networking { background: rgba(255,150,50,0.85); color: var(--k-black); }
+
+.event-card__body {
+    padding: 1.4rem 1.6rem;
+    flex: 1; display: flex; flex-direction: column; gap: 0.6rem;
+}
+.event-card__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    color: var(--k-white);
+}
+.event-card__desc {
+    font-size: 0.83rem;
+    line-height: 1.65;
+    color: var(--k-white-60);
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Meta infos */
+.event-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(244,241,232,0.06);
+}
+.event-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--k-white-60);
+}
+.event-meta-row i { color: var(--k-gold); font-size: 0.7rem; width: 12px; text-align: center; }
+
+/* Footer carte */
+.event-card__footer {
+    padding: 0.9rem 1.6rem 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+}
+.event-price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+.event-price--free { color: #6dd49a; }
+.event-price--paid { color: var(--k-gold); }
+.event-price--full { color: var(--k-white-30); text-decoration: line-through; font-size: 0.82rem; }
+.event-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--k-black);
+    background: var(--k-gold);
+    border: none;
+    padding: 0.55rem 1rem;
+    border-radius: var(--k-radius);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    white-space: nowrap;
+}
+.event-card__cta:hover { background: var(--k-gold-light); color: var(--k-black); transform: translateY(-1px); }
+.event-card__cta--outline {
+    background: transparent;
+    color: var(--k-white-60);
+    border: 1px solid var(--k-gold-line);
+}
+.event-card__cta--outline:hover { color: var(--k-white); border-color: var(--k-white-30); transform: none; }
+
+/* État vide */
+.events-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 5rem 2rem;
+}
+.events-empty i { font-size: 2.5rem; color: var(--k-white-30); display: block; margin-bottom: 1rem; }
+.events-empty h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.events-empty p { font-size: 0.88rem; color: var(--k-white-60); }
+
+/* ═══════════════════════════════════════════════
+   CTA — PROPOSER UN ÉVÉNEMENT
+═══════════════════════════════════════════════ */
+.events-cta {
+    background: var(--k-dark);
+    border-top: 1px solid var(--k-gold-line);
+    padding: 6rem 2.5rem;
+    position: relative; overflow: hidden;
+}
+.events-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 50% 70% at 50% 100%, rgba(201,168,76,0.07), transparent);
+    pointer-events: none;
+}
+.events-cta__inner {
+    max-width: 650px; margin: 0 auto;
+    text-align: center; position: relative; z-index: 1;
+}
+.events-cta__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+}
+.events-cta__sub {
+    font-size: 0.95rem; line-height: 1.75;
+    color: var(--k-white-60); margin-bottom: 2.5rem;
+}
+.events-cta__btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .events-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+    .events-hero__inner { grid-template-columns: 1fr; }
+    .events-hero__cal { border-left: none; border-top: 1px solid var(--k-gold-line); }
+    .featured-event { grid-template-columns: 1fr; }
+    .featured-event__img-wrap { min-height: 260px; }
+}
+@media (max-width: 640px) {
+    .events-hero { padding: 5rem 1.2rem 0; }
+    .events-featured { padding: 3rem 1.2rem 0; }
+    .events-grid-section { padding: 3rem 1.2rem 5rem; }
+    .events-cta { padding: 4rem 1.2rem; }
+    .events-bar { padding: 1rem 1.2rem; }
+    .events-grid { grid-template-columns: 1fr; }
+    .featured-event__body { padding: 2rem; }
+    .events-bar__inner { flex-wrap: wrap; }
+}
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<header class="events-hero">
+    <div class="events-hero__inner">
+
+        <!-- Texte gauche -->
+        <div class="events-hero__text">
+            <div class="k-tag k-reveal">Agenda KRAAK</div>
+            <h1 class="k-heading k-heading-lg k-reveal k-reveal-d1">
+                Nos <span class="k-gold">événements</span><br>&amp; rencontres.
+            </h1>
+            <div class="k-divider k-reveal k-reveal-d2"></div>
+            <p class="k-body k-reveal k-reveal-d3" style="max-width:480px;">
+                Séminaires, webinaires, ateliers et conférences — rejoignez
+                la communauté KRAAK et développez votre réseau professionnel.
+            </p>
+        </div>
+
+        <!-- Aperçu calendrier -->
+        <div class="events-hero__cal k-reveal k-reveal-d2" aria-label="Prochains événements">
+            <div class="cal-header">
+                <span class="cal-header__month">Prochains événements</span>
+                <span class="cal-header__count">
+                    {% if evenements %}{{ evenements|length }} à venir{% else %}Bientôt{% endif %}
+                </span>
+            </div>
+            <div class="cal-events">
+                {% if evenements %}
+                    {% for evt in evenements|slice:":4" %}
+                    <div class="cal-event-row">
+                        <div class="cal-event-date">
+                            <span class="cal-event-date__day">{{ evt.date_debut|date:"d" }}</span>
+                            <span class="cal-event-date__mon">{{ evt.date_debut|date:"M" }}</span>
+                        </div>
+                        <div class="cal-event-info">
+                            <div class="cal-event-title">{{ evt.titre }}</div>
+                            <div class="cal-event-meta">{{ evt.lieu|default:"Abidjan" }}</div>
+                        </div>
+                        <span class="cal-event-badge {% if evt.gratuit %}badge--gratuit{% else %}badge--payant{% endif %}">
+                            {% if evt.gratuit %}Gratuit{% else %}Payant{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Données d'exemple si aucun événement en BDD -->
+                    <div class="cal-event-row">
+                        <div class="cal-event-date">
+                            <span class="cal-event-date__day">22</span>
+                            <span class="cal-event-date__mon">Mar</span>
+                        </div>
+                        <div class="cal-event-info">
+                            <div class="cal-event-title">Leadership & Management Agile</div>
+                            <div class="cal-event-meta">Abidjan · Présentiel</div>
+                        </div>
+                        <span class="cal-event-badge badge--payant">Payant</span>
+                    </div>
+                    <div class="cal-event-row">
+                        <div class="cal-event-date">
+                            <span class="cal-event-date__day">05</span>
+                            <span class="cal-event-date__mon">Avr</span>
+                        </div>
+                        <div class="cal-event-info">
+                            <div class="cal-event-title">Webinaire : Gestion de projet</div>
+                            <div class="cal-event-meta">En ligne · Zoom</div>
+                        </div>
+                        <span class="cal-event-badge badge--gratuit">Gratuit</span>
+                    </div>
+                    <div class="cal-event-row">
+                        <div class="cal-event-date">
+                            <span class="cal-event-date__day">18</span>
+                            <span class="cal-event-date__mon">Avr</span>
+                        </div>
+                        <div class="cal-event-info">
+                            <div class="cal-event-title">Atelier Finance pour non-financiers</div>
+                            <div class="cal-event-meta">Abidjan · Présentiel</div>
+                        </div>
+                        <span class="cal-event-badge badge--payant">Payant</span>
+                    </div>
+                    <div class="cal-event-row">
+                        <div class="cal-event-date">
+                            <span class="cal-event-date__day">10</span>
+                            <span class="cal-event-date__mon">Mai</span>
+                        </div>
+                        <div class="cal-event-info">
+                            <div class="cal-event-title">Forum RH Côte d'Ivoire 2026</div>
+                            <div class="cal-event-meta">Abidjan · Grand événement</div>
+                        </div>
+                        <span class="cal-event-badge badge--payant">Payant</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════
+     BARRE FILTRES
+══════════════════════════════════════════════════ -->
+<div class="events-bar" aria-label="Filtres événements">
+    <div class="events-bar__inner">
+        <div class="filter-chips" role="group" aria-label="Filtrer par type">
+            <button class="filter-chip active" data-filter="all">Tous</button>
+            <button class="filter-chip" data-filter="seminaire">Séminaires</button>
+            <button class="filter-chip" data-filter="webinar">Webinaires</button>
+            <button class="filter-chip" data-filter="workshop">Ateliers</button>
+            <button class="filter-chip" data-filter="conference">Conférences</button>
+            <button class="filter-chip" data-filter="networking">Networking</button>
+            <button class="filter-chip" data-filter="gratuit">Gratuits</button>
+        </div>
+        <div class="events-bar__count" aria-live="polite">
+            <strong id="eventsCount">
+                {% if evenements %}{{ evenements|length }}{% else %}6{% endif %}
+            </strong> événement(s)
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     ÉVÉNEMENT VEDETTE
+══════════════════════════════════════════════════ -->
+<section class="events-featured">
+    <div class="events-featured__inner">
+        <div class="k-tag k-reveal" style="margin-bottom:2rem;">
+            <i class="fa-solid fa-star"></i> À ne pas manquer
+        </div>
+
+        <div class="featured-event k-reveal k-reveal-d1">
+            <div class="featured-event__img-wrap">
+                {% if evenements and evenements.0.image %}
+                <img src="{{ evenements.0.image.url }}" alt="{{ evenements.0.titre }}">
+                {% else %}
+                <img src="{% static 'images/img1.jpg' %}" alt="Événement vedette KRAAK">
+                {% endif %}
+                <div class="featured-event__img-overlay"></div>
+                <span class="featured-event__img-tag">Événement vedette</span>
+            </div>
+            <div class="featured-event__body">
+                <div class="featured-event__date-badge">
+                    {% if evenements %}{{ evenements.0.date_debut|date:"d F Y" }}
+                    {% else %}22 Mars 2026{% endif %}
+                </div>
+                <h2 class="featured-event__title">
+                    {% if evenements %}{{ evenements.0.titre }}
+                    {% else %}Séminaire Leadership &amp; Management Agile{% endif %}
+                </h2>
+                <p class="featured-event__desc">
+                    {% if evenements %}{{ evenements.0.description|truncatewords:30 }}
+                    {% else %}
+                    Un séminaire intensif de 2 jours pour développer vos compétences
+                    en leadership situationnel et management agile. Animé par nos
+                    experts certifiés, ce programme alterne apports théoriques
+                    et mises en situation terrain.
+                    {% endif %}
+                </p>
+                <div class="featured-event__meta">
+                    <div class="featured-meta-item">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span>
+                            {% if evenements %}{{ evenements.0.date_debut|date:"d M Y" }}
+                            {% else %}22–23 Mars 2026{% endif %}
+                        </span>
+                    </div>
+                    <div class="featured-meta-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>
+                            {% if evenements %}{{ evenements.0.lieu|default:"Abidjan" }}
+                            {% else %}Abidjan, Plateau{% endif %}
+                        </span>
+                    </div>
+                    <div class="featured-meta-item">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Places limitées</span>
+                    </div>
+                    <div class="featured-meta-item">
+                        <i class="fa-solid fa-tag"></i>
+                        <strong>
+                            {% if evenements and evenements.0.prix %}{{ evenements.0.prix }} FCFA
+                            {% else %}85 000 FCFA{% endif %}
+                        </strong>
+                    </div>
+                </div>
+                <div class="featured-event__actions">
+                    <a href="#"
+                       class="k-btn k-btn-primary"
+                       {% if not evenements %}style="pointer-events:none;opacity:0.6;"{% endif %}>
+                        <i class="fa-solid fa-check-circle"></i>
+                        S'inscrire
+                    </a>
+                    <a href="{% url 'contact' %}" class="k-btn k-btn-outline">
+                        <i class="fa-solid fa-question-circle"></i>
+                        En savoir plus
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     GRILLE ÉVÉNEMENTS
+══════════════════════════════════════════════════ -->
+<section class="events-grid-section">
+    <div class="events-grid-section__inner">
+
+        <div class="k-tag k-reveal" style="margin-bottom:2rem;">Tous les événements</div>
+
+        <div class="events-grid" id="eventsGrid">
+
+            {% if evenements %}
+                {% for evt in evenements %}
+                <article class="event-card k-reveal k-reveal-d{{ forloop.counter0|divisibleby:3|yesno:'1,2,3' }}"
+                         data-type="{{ evt.type|default:'seminaire'|lower }}"
+                         data-gratuit="{{ evt.gratuit|yesno:'true,false' }}"
+                         aria-label="{{ evt.titre }}">
+
+                    <div class="event-card__img-wrap">
+                        {% if evt.image %}
+                        <img src="{{ evt.image.url }}" alt="{{ evt.titre }}" class="event-card__img" loading="lazy">
+                        {% else %}
+                        <img src="{% static 'images/img1.jpg' %}" alt="{{ evt.titre }}" class="event-card__img" loading="lazy">
+                        {% endif %}
+                        <div class="event-card__img-overlay"></div>
+                        <div class="event-card__date-float">
+                            <span class="event-card__date-day">{{ evt.date_debut|date:"d" }}</span>
+                            <span class="event-card__date-mon">{{ evt.date_debut|date:"M" }}</span>
+                        </div>
+                        <span class="event-card__type type--{{ evt.type|default:'seminaire'|lower }}">
+                            {{ evt.type|default:"Séminaire" }}
+                        </span>
+                    </div>
+
+                    <div class="event-card__body">
+                        <h3 class="event-card__title">{{ evt.titre }}</h3>
+                        <p class="event-card__desc">{{ evt.description|truncatewords:20 }}</p>
+                        <div class="event-card__meta">
+                            <div class="event-meta-row">
+                                <i class="fa-regular fa-calendar"></i>
+                                {{ evt.date_debut|date:"d M Y" }}
+                            </div>
+                            <div class="event-meta-row">
+                                <i class="fa-solid fa-location-dot"></i>
+                                {{ evt.lieu|default:"Abidjan" }}
+                            </div>
+                            {% if evt.places_restantes %}
+                            <div class="event-meta-row" style="{% if evt.places_restantes <= 5 %}color:#e05555;{% endif %}">
+                                <i class="fa-solid fa-users" style="color:inherit;"></i>
+                                {{ evt.places_restantes }} place{{ evt.places_restantes|pluralize }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="event-card__footer">
+                        <div>
+                            {% if evt.gratuit %}
+                            <div class="event-price event-price--free">Gratuit</div>
+                            {% elif evt.prix %}
+                            <div class="event-price event-price--paid">{{ evt.prix|floatformat:0 }} FCFA</div>
+                            {% else %}
+                            <div class="event-price event-price--paid">Sur inscription</div>
+                            {% endif %}
+                        </div>
+                        {% if evt.complet %}
+                        <span class="event-card__cta event-card__cta--outline">Complet</span>
+                        {% else %}
+                        <a href="{% url 'inscription' evt.id %}" class="event-card__cta">
+                            S'inscrire <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+
+                </article>
+                {% endfor %}
+
+            {% else %}
+                <!-- Données d'exemple visuelles si pas encore d'événements en BDD -->
+                {% for item in "123456" %}
+                <article class="event-card k-reveal k-reveal-d1" data-type="seminaire" data-gratuit="false">
+                    <div class="event-card__img-wrap">
+                        <img src="{% static 'images/img1.jpg' %}" alt="Événement KRAAK" class="event-card__img" loading="lazy">
+                        <div class="event-card__img-overlay"></div>
+                        <div class="event-card__date-float">
+                            <span class="event-card__date-day">{% cycle '22' '05' '18' '10' '25' '02' %}</span>
+                            <span class="event-card__date-mon">{% cycle 'Mar' 'Avr' 'Avr' 'Mai' 'Mai' 'Juin' %}</span>
+                        </div>
+                        <span class="event-card__type {% cycle 'type--seminaire' 'type--webinar' 'type--workshop' 'type--conference' 'type--networking' 'type--seminaire' %}">
+                            {% cycle 'Séminaire' 'Webinaire' 'Atelier' 'Conférence' 'Networking' 'Séminaire' %}
+                        </span>
+                    </div>
+                    <div class="event-card__body">
+                        <h3 class="event-card__title">
+                            {% cycle 'Leadership & Management Agile' 'Webinaire : Gestion de projet' 'Finance pour non-financiers' 'Forum RH Côte d\'Ivoire' 'Soirée Networking Pro' 'Communication impactante' %}
+                        </h3>
+                        <p class="event-card__desc">
+                            Programme intensif animé par nos experts certifiés. Alternance apports théoriques et mises en situation terrain pour ancrer les compétences.
+                        </p>
+                        <div class="event-card__meta">
+                            <div class="event-meta-row">
+                                <i class="fa-regular fa-calendar"></i>
+                                {% cycle '22 Mar 2026' '05 Avr 2026' '18 Avr 2026' '10 Mai 2026' '25 Mai 2026' '02 Juin 2026' %}
+                            </div>
+                            <div class="event-meta-row">
+                                <i class="fa-solid fa-location-dot"></i>
+                                {% cycle 'Abidjan · Plateau' 'En ligne · Zoom' 'Abidjan · Cocody' 'Abidjan · Plateau' 'Abidjan · Treichville' 'En ligne · Zoom' %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="event-card__footer">
+                        <div class="event-price {% cycle 'event-price--paid' 'event-price--free' 'event-price--paid' 'event-price--paid' 'event-price--free' 'event-price--paid' %}">
+                            {% cycle '85 000 FCFA' 'Gratuit' '45 000 FCFA' '120 000 FCFA' 'Gratuit' '60 000 FCFA' %}
+                        </div>
+                        <a href="{% url 'contact' %}" class="event-card__cta">
+                            S'inscrire <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Message aucun résultat filtre JS -->
+            <div class="events-empty" id="noEventsResult" style="display:none;">
+                <i class="fa-solid fa-calendar-xmark"></i>
+                <h3>Aucun événement trouvé</h3>
+                <p>Essayez un autre filtre ou consultez tous les événements.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CTA FINAL
+══════════════════════════════════════════════════ -->
+<section class="events-cta" aria-label="Proposer un événement">
+    <div class="events-cta__inner">
+        <div class="k-tag k-reveal" style="justify-content:center;">
+            <i class="fa-solid fa-handshake"></i> Partenariat
+        </div>
+        <h2 class="events-cta__title k-reveal k-reveal-d1">
+            Organisez un événement<br>avec <span class="k-gold">KRAAK.</span>
+        </h2>
+        <p class="events-cta__sub k-reveal k-reveal-d2">
+            Vous souhaitez co-organiser un séminaire, un atelier ou une conférence ?
+            KRAAK Consulting met son expertise et son réseau à votre service.
+        </p>
+        <div class="events-cta__btns k-reveal k-reveal-d3">
+            <a href="{% url 'contact' %}" class="k-btn k-btn-primary">
+                <i class="fa-solid fa-paper-plane"></i>
+                Proposer un partenariat
+            </a>
+            <a href="{% url 'formations' %}" class="k-btn k-btn-outline">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Voir les formations
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(() => {
+    const chips     = document.querySelectorAll('.filter-chip');
+    const cards     = document.querySelectorAll('#eventsGrid .event-card');
+    const countEl   = document.getElementById('eventsCount');
+    const noResults = document.getElementById('noEventsResult');
+    let currentFilter = 'all';
+
+    function applyFilter() {
+        let visible = 0;
+        cards.forEach(card => {
+            const type    = card.dataset.type || '';
+            const gratuit = card.dataset.gratuit === 'true';
+
+            let show = false;
+            if (currentFilter === 'all')      show = true;
+            else if (currentFilter === 'gratuit') show = gratuit;
+            else show = type.includes(currentFilter);
+
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        if (countEl) countEl.textContent = visible;
+        if (noResults) noResults.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            chips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentFilter = chip.dataset.filter;
+            applyFilter();
+        });
+    });
+})();
+</script>
+{% endblock %}

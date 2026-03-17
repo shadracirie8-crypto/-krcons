@@ -1,0 +1,836 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nos Services — KRAAK Consulting{% endblock %}
+
+{% block extra_css %}
+
+/* ═══════════════════════════════════════════════
+   HERO SERVICES
+═══════════════════════════════════════════════ */
+.services-hero {
+    background: var(--k-dark);
+    border-bottom: 1px solid var(--k-gold-line);
+    padding: 5.5rem 2.5rem 0;
+    position: relative;
+    overflow: hidden;
+}
+.services-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 100% 40%, rgba(201,168,76,0.07), transparent);
+    pointer-events: none;
+}
+/* Grille décorative */
+.services-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(var(--k-gold-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--k-gold-line) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 90% at 100% 30%, black, transparent);
+}
+.services-hero__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 4rem;
+    position: relative;
+    z-index: 1;
+}
+.services-hero__text { padding-bottom: 4.5rem; }
+
+/* Stats visuels côté droit */
+.services-hero__visual {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    align-self: stretch;
+    border-left: 1px solid var(--k-gold-line);
+}
+.hero-stat {
+    flex: 1;
+    padding: 2rem 2.5rem;
+    border-bottom: 1px solid var(--k-gold-line);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+.hero-stat::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--k-gold);
+    transform: scaleY(0);
+    transition: transform 0.4s var(--ease-out);
+    transform-origin: bottom;
+}
+.hero-stat:hover { background: rgba(201,168,76,0.03); }
+.hero-stat:hover::before { transform: scaleY(1); }
+.hero-stat:last-child { border-bottom: none; }
+
+.hero-stat__num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--k-gold);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    flex-shrink: 0;
+    min-width: 100px;
+}
+.hero-stat__label {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--k-white-60);
+}
+.hero-stat__label strong { color: var(--k-white); display: block; margin-bottom: 0.15rem; font-weight: 500; }
+
+/* ═══════════════════════════════════════════════
+   SECTION — GRILLE SERVICES
+═══════════════════════════════════════════════ */
+.services-main {
+    background: var(--k-black);
+    padding: 7rem 2.5rem;
+}
+.services-main__inner { max-width: 1300px; margin: 0 auto; }
+
+/* Header section */
+.section-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+    margin-bottom: 5rem;
+}
+.section-header__right {
+    padding-bottom: 0.5rem;
+}
+.section-header__desc {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--k-white-60);
+    margin-bottom: 1.5rem;
+}
+
+/* Grille principale services */
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--k-gold-line);
+    border: 1px solid var(--k-gold-line);
+}
+
+/* Carte service */
+.svc-card {
+    background: var(--k-dark);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.35s;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    cursor: default;
+}
+.svc-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--k-gold), var(--k-gold-light));
+    transform: scaleX(0);
+    transition: transform 0.45s var(--ease-out);
+    transform-origin: left;
+}
+.svc-card:hover { background: var(--k-mid); }
+.svc-card:hover::after { transform: scaleX(1); }
+
+/* Numéro décoratif */
+.svc-card__num {
+    position: absolute;
+    top: 1.5rem; right: 1.8rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 4rem;
+    color: rgba(201,168,76,0.06);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    transition: color 0.35s;
+}
+.svc-card:hover .svc-card__num { color: rgba(201,168,76,0.1); }
+
+/* Icône */
+.svc-card__icon {
+    width: 48px; height: 48px;
+    background: var(--k-gold-dim);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--k-gold);
+    font-size: 1.1rem;
+    transition: background 0.3s, transform 0.3s;
+    flex-shrink: 0;
+}
+.svc-card:hover .svc-card__icon {
+    background: rgba(201,168,76,0.2);
+    transform: scale(1.08) rotate(-3deg);
+}
+
+.svc-card__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    color: var(--k-white);
+    line-height: 1.25;
+}
+.svc-card__desc {
+    font-size: 0.86rem;
+    line-height: 1.75;
+    color: var(--k-white-60);
+    flex: 1;
+}
+
+/* Tags de livrables */
+.svc-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+.svc-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.65rem;
+    border-radius: 2px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid var(--k-gold-line);
+    color: var(--k-gold);
+    font-weight: 500;
+}
+
+/* Lien "En savoir plus" */
+.svc-card__link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    text-decoration: none;
+    font-weight: 600;
+    transition: gap 0.2s;
+    margin-top: auto;
+}
+.svc-card__link:hover { gap: 0.7rem; color: var(--k-gold-light); }
+
+/* Carte "featured" — pleine largeur */
+.svc-card--featured {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 3rem;
+    background: linear-gradient(135deg, rgba(201,168,76,0.07), rgba(201,168,76,0.02));
+}
+.svc-card--featured .svc-card__content { flex: 1; }
+.svc-card--featured .svc-card__visual {
+    width: 220px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    align-self: center;
+}
+.svc-card--featured .svc-card__title { font-size: 1.4rem; }
+.svc-mini-stat {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 3px;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+.svc-mini-stat__val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--k-gold);
+    letter-spacing: -0.03em;
+}
+.svc-mini-stat__key { font-size: 0.7rem; color: var(--k-white-60); }
+
+/* ═══════════════════════════════════════════════
+   SECTION — PROCESSUS
+═══════════════════════════════════════════════ */
+.process-section {
+    background: var(--k-dark);
+    padding: 7rem 2.5rem;
+    border-top: 1px solid var(--k-gold-line);
+}
+.process-section__inner { max-width: 1300px; margin: 0 auto; }
+
+.process-timeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 4rem;
+    position: relative;
+}
+/* Ligne de connexion horizontale */
+.process-timeline::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--k-gold-line) 15%, var(--k-gold-line) 85%, transparent);
+    z-index: 0;
+}
+
+.process-step {
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+.process-step__circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--k-dark);
+    border: 1px solid var(--k-gold-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--k-gold);
+    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    position: relative;
+}
+.process-step__circle::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--k-gold-line);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.process-step:hover .process-step__circle {
+    background: var(--k-gold);
+    color: var(--k-black);
+    border-color: var(--k-gold);
+    transform: translateY(-4px);
+}
+.process-step:hover .process-step__circle::after { opacity: 1; }
+
+.process-step__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--k-white);
+    margin-bottom: 0.6rem;
+}
+.process-step__desc {
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--k-white-60);
+}
+
+/* ═══════════════════════════════════════════════
+   SECTION — SECTEURS D'ACTIVITÉ
+═══════════════════════════════════════════════ */
+.sectors-section {
+    background: var(--k-black);
+    padding: 7rem 2.5rem;
+    border-top: 1px solid var(--k-gold-line);
+}
+.sectors-section__inner { max-width: 1300px; margin: 0 auto; }
+
+.sectors-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 3.5rem;
+}
+.sector-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 3px;
+    padding: 1.8rem 1.5rem;
+    text-align: center;
+    transition: background 0.3s, transform 0.3s, border-color 0.3s;
+}
+.sector-card:hover {
+    background: rgba(201,168,76,0.05);
+    border-color: rgba(201,168,76,0.35);
+    transform: translateY(-4px);
+}
+.sector-card__icon {
+    font-size: 1.6rem;
+    color: var(--k-gold);
+    margin-bottom: 0.8rem;
+    display: block;
+    transition: transform 0.3s;
+}
+.sector-card:hover .sector-card__icon { transform: scale(1.1); }
+.sector-card__name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--k-white);
+    margin-bottom: 0.35rem;
+}
+.sector-card__desc { font-size: 0.75rem; color: var(--k-white-60); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════
+   CTA FINAL
+═══════════════════════════════════════════════ */
+.services-cta {
+    background: var(--k-dark);
+    border-top: 1px solid var(--k-gold-line);
+    padding: 6rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+}
+.services-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 50% 80% at 50% 100%, rgba(201,168,76,0.08), transparent);
+    pointer-events: none;
+}
+.services-cta__inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+.services-cta__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+}
+.services-cta__sub {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--k-white-60);
+    margin-bottom: 2.5rem;
+}
+.services-cta__btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1100px) {
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .svc-card--featured { grid-column: span 2; }
+    .sectors-grid { grid-template-columns: repeat(2, 1fr); }
+    .process-timeline { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+    .process-timeline::before { display: none; }
+}
+@media (max-width: 860px) {
+    .services-hero__inner { grid-template-columns: 1fr; }
+    .services-hero__visual { border-left: none; border-top: 1px solid var(--k-gold-line); flex-direction: row; }
+    .hero-stat { flex: 1; border-bottom: none; border-right: 1px solid var(--k-gold-line); }
+    .hero-stat:last-child { border-right: none; }
+    .section-header { grid-template-columns: 1fr; gap: 2rem; }
+    .svc-card--featured { flex-direction: column; gap: 1.5rem; }
+    .svc-card--featured .svc-card__visual { width: 100%; flex-direction: row; }
+}
+@media (max-width: 640px) {
+    .services-hero { padding: 5rem 1.2rem 0; }
+    .services-main { padding: 4rem 1.2rem; }
+    .process-section { padding: 4rem 1.2rem; }
+    .sectors-section { padding: 4rem 1.2rem; }
+    .services-cta { padding: 4rem 1.2rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .svc-card--featured { grid-column: span 1; }
+    .sectors-grid { grid-template-columns: 1fr 1fr; }
+    .process-timeline { grid-template-columns: 1fr; }
+    .services-hero__visual { flex-direction: column; }
+    .hero-stat { border-right: none; border-bottom: 1px solid var(--k-gold-line); }
+}
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<header class="services-hero">
+    <div class="services-hero__inner">
+
+        <!-- Texte gauche -->
+        <div class="services-hero__text">
+            <div class="k-tag k-reveal">Ce que nous faisons</div>
+            <h1 class="k-heading k-heading-lg k-reveal k-reveal-d1">
+                Des services<br>taillés pour<br><span class="k-gold">la performance.</span>
+            </h1>
+            <div class="k-divider k-reveal k-reveal-d2"></div>
+            <p class="k-body k-reveal k-reveal-d3" style="max-width:500px;">
+                KRAAK Consulting accompagne les organisations et les individus
+                dans leur transformation professionnelle — du conseil stratégique
+                à la formation opérationnelle.
+            </p>
+        </div>
+
+        <!-- Stats droite -->
+        <div class="services-hero__visual k-reveal k-reveal-d2">
+            <div class="hero-stat">
+                <div class="hero-stat__num">+500</div>
+                <div class="hero-stat__label">
+                    <strong>Bénéficiaires formés</strong>
+                    Professionnels accompagnés depuis notre création
+                </div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat__num">8+</div>
+                <div class="hero-stat__label">
+                    <strong>Domaines d'expertise</strong>
+                    Management, digital, finance, communication et plus
+                </div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat__num">95%</div>
+                <div class="hero-stat__label">
+                    <strong>Taux de satisfaction</strong>
+                    Mesuré à l'issue de chaque programme
+                </div>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════
+     GRILLE SERVICES
+══════════════════════════════════════════════════ -->
+<section class="services-main" aria-label="Nos services">
+    <div class="services-main__inner">
+
+        <div class="section-header">
+            <div>
+                <div class="k-tag k-reveal">Notre offre</div>
+                <h2 class="k-heading k-heading-lg k-reveal k-reveal-d1">
+                    Tout ce dont<br>vous avez besoin<br><span class="k-gold">pour progresser.</span>
+                </h2>
+            </div>
+            <div class="section-header__right k-reveal k-reveal-d2">
+                <p class="section-header__desc">
+                    Chaque service est conçu pour produire des résultats concrets
+                    et mesurables. Nous ne formons pas pour former — nous transformons
+                    des compétences en performance réelle.
+                </p>
+                <a href="{% url 'contact' %}" class="k-btn k-btn-outline">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Discuter de votre besoin
+                </a>
+            </div>
+        </div>
+
+        <!-- Grille -->
+        <div class="services-grid">
+
+            <!-- Service featured — Formation professionnelle -->
+            <div class="svc-card svc-card--featured k-reveal">
+                <div class="svc-card__num">01</div>
+                <div class="svc-card__content">
+                    <div class="svc-card__icon" style="width:56px;height:56px;font-size:1.3rem;">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="svc-card__title">Formation professionnelle</div>
+                    <p class="svc-card__desc">
+                        Nos programmes de formation sont conçus par des experts terrain
+                        et adaptés aux réalités du marché africain. Présentiel, distanciel
+                        ou hybride — nous nous adaptons à vos contraintes.
+                    </p>
+                    <div class="svc-card__tags">
+                        <span class="svc-tag">Intra-entreprise</span>
+                        <span class="svc-tag">Inter-entreprises</span>
+                        <span class="svc-tag">Sur mesure</span>
+                        <span class="svc-tag">Certifiant</span>
+                    </div>
+                    <a href="{% url 'formations' %}" class="svc-card__link" style="margin-top:1.5rem;">
+                        Voir les formations <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="svc-card__visual">
+                    <div class="svc-mini-stat">
+                        <div class="svc-mini-stat__val">20+</div>
+                        <div class="svc-mini-stat__key">Programmes disponibles</div>
+                    </div>
+                    <div class="svc-mini-stat">
+                        <div class="svc-mini-stat__val">3–5j</div>
+                        <div class="svc-mini-stat__key">Durée moyenne</div>
+                    </div>
+                    <div class="svc-mini-stat">
+                        <div class="svc-mini-stat__val">100%</div>
+                        <div class="svc-mini-stat__key">Certificat inclus</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service 2 — Conseil stratégique -->
+            <div class="svc-card k-reveal k-reveal-d1">
+                <div class="svc-card__num">02</div>
+                <div class="svc-card__icon"><i class="fa-solid fa-chess"></i></div>
+                <div class="svc-card__title">Conseil stratégique</div>
+                <p class="svc-card__desc">
+                    Diagnostic organisationnel, définition de stratégie, accompagnement
+                    à la mise en œuvre. Nous travaillons en immersion avec vos équipes.
+                </p>
+                <div class="svc-card__tags">
+                    <span class="svc-tag">Diagnostic</span>
+                    <span class="svc-tag">Stratégie RH</span>
+                    <span class="svc-tag">Change management</span>
+                </div>
+                <a href="{% url 'contact' %}" class="svc-card__link">
+                    En savoir plus <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Service 3 — Coaching -->
+            <div class="svc-card k-reveal k-reveal-d2">
+                <div class="svc-card__num">03</div>
+                <div class="svc-card__icon"><i class="fa-solid fa-person-chalkboard"></i></div>
+                <div class="svc-card__title">Coaching &amp; Mentoring</div>
+                <p class="svc-card__desc">
+                    Accompagnement individuel ou collectif pour les managers,
+                    dirigeants et hauts potentiels. Sessions sur mesure avec
+                    un coach certifié.
+                </p>
+                <div class="svc-card__tags">
+                    <span class="svc-tag">Leadership</span>
+                    <span class="svc-tag">Prise de poste</span>
+                    <span class="svc-tag">Performance</span>
+                </div>
+                <a href="{% url 'contact' %}" class="svc-card__link">
+                    En savoir plus <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Service 4 — Audit RH -->
+            <div class="svc-card k-reveal k-reveal-d1">
+                <div class="svc-card__num">04</div>
+                <div class="svc-card__icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                <div class="svc-card__title">Audit &amp; Ingénierie RH</div>
+                <p class="svc-card__desc">
+                    Évaluation de vos processus RH, conception de référentiels métiers,
+                    mise en place de plans de développement des compétences.
+                </p>
+                <div class="svc-card__tags">
+                    <span class="svc-tag">Audit RH</span>
+                    <span class="svc-tag">GPEC</span>
+                    <span class="svc-tag">Référentiels</span>
+                </div>
+                <a href="{% url 'contact' %}" class="svc-card__link">
+                    En savoir plus <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Service 5 — Séminaires -->
+            <div class="svc-card k-reveal k-reveal-d2">
+                <div class="svc-card__num">05</div>
+                <div class="svc-card__icon"><i class="fa-solid fa-users-rectangle"></i></div>
+                <div class="svc-card__title">Séminaires &amp; Team Building</div>
+                <p class="svc-card__desc">
+                    Organisation de séminaires d'entreprise, ateliers cohésion d'équipe,
+                    événements de formation sur mesure pour vos collaborateurs.
+                </p>
+                <div class="svc-card__tags">
+                    <span class="svc-tag">Séminaires</span>
+                    <span class="svc-tag">Team building</span>
+                    <span class="svc-tag">Ateliers</span>
+                </div>
+                <a href="{% url 'evenements' %}" class="svc-card__link">
+                    Voir les événements <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Service 6 — Certification -->
+            <div class="svc-card k-reveal k-reveal-d3">
+                <div class="svc-card__num">06</div>
+                <div class="svc-card__icon"><i class="fa-solid fa-certificate"></i></div>
+                <div class="svc-card__title">Certification &amp; Validation</div>
+                <p class="svc-card__desc">
+                    Délivrance de certificats reconnus, validation des acquis,
+                    préparation aux certifications professionnelles nationales
+                    et internationales.
+                </p>
+                <div class="svc-card__tags">
+                    <span class="svc-tag">Certificats</span>
+                    <span class="svc-tag">VAE</span>
+                    <span class="svc-tag">LinkedIn Ready</span>
+                </div>
+                <a href="{% url 'contact' %}" class="svc-card__link">
+                    En savoir plus <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     PROCESSUS D'INTERVENTION
+══════════════════════════════════════════════════ -->
+<section class="process-section" aria-label="Notre processus">
+    <div class="process-section__inner">
+        <div class="k-tag k-reveal">Comment ça marche</div>
+        <h2 class="k-heading k-heading-md k-reveal k-reveal-d1" style="margin-top:1rem;">
+            Notre processus<br><span class="k-gold">en 4 étapes.</span>
+        </h2>
+
+        <div class="process-timeline">
+
+            <div class="process-step k-reveal">
+                <div class="process-step__circle">01</div>
+                <div class="process-step__title">Diagnostic</div>
+                <div class="process-step__desc">
+                    Analyse de vos besoins, de votre contexte organisationnel
+                    et de vos objectifs de performance.
+                </div>
+            </div>
+
+            <div class="process-step k-reveal k-reveal-d1">
+                <div class="process-step__circle">02</div>
+                <div class="process-step__title">Conception</div>
+                <div class="process-step__desc">
+                    Élaboration d'un programme sur mesure avec les experts
+                    KRAAK adaptés à votre secteur.
+                </div>
+            </div>
+
+            <div class="process-step k-reveal k-reveal-d2">
+                <div class="process-step__circle">03</div>
+                <div class="process-step__title">Déploiement</div>
+                <div class="process-step__desc">
+                    Animation des sessions par nos formateurs certifiés,
+                    en présentiel ou à distance.
+                </div>
+            </div>
+
+            <div class="process-step k-reveal k-reveal-d3">
+                <div class="process-step__circle">04</div>
+                <div class="process-step__title">Évaluation</div>
+                <div class="process-step__desc">
+                    Mesure des acquis, remise des certificats et suivi
+                    post-formation pour ancrer les compétences.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SECTEURS D'ACTIVITÉ
+══════════════════════════════════════════════════ -->
+<section class="sectors-section" aria-label="Secteurs d'activité">
+    <div class="sectors-section__inner">
+        <div class="k-tag k-reveal">Nous intervenons dans</div>
+        <h2 class="k-heading k-heading-md k-reveal k-reveal-d1" style="margin-top:1rem;">
+            Tous les <span class="k-gold">secteurs.</span>
+        </h2>
+
+        <div class="sectors-grid">
+            <div class="sector-card k-reveal">
+                <i class="fa-solid fa-building sector-card__icon"></i>
+                <div class="sector-card__name">Entreprises &amp; PME</div>
+                <div class="sector-card__desc">Formation des équipes, montée en compétences</div>
+            </div>
+            <div class="sector-card k-reveal k-reveal-d1">
+                <i class="fa-solid fa-landmark sector-card__icon"></i>
+                <div class="sector-card__name">Secteur public</div>
+                <div class="sector-card__desc">Administration, collectivités, ministères</div>
+            </div>
+            <div class="sector-card k-reveal k-reveal-d2">
+                <i class="fa-solid fa-hospital sector-card__icon"></i>
+                <div class="sector-card__name">Santé</div>
+                <div class="sector-card__desc">Hôpitaux, cliniques, organisations sanitaires</div>
+            </div>
+            <div class="sector-card k-reveal k-reveal-d3">
+                <i class="fa-solid fa-graduation-cap sector-card__icon"></i>
+                <div class="sector-card__name">Éducation</div>
+                <div class="sector-card__desc">Universités, écoles, centres de formation</div>
+            </div>
+            <div class="sector-card k-reveal">
+                <i class="fa-solid fa-seedling sector-card__icon"></i>
+                <div class="sector-card__name">ONG &amp; Associations</div>
+                <div class="sector-card__desc">Renforcement de capacités, gouvernance</div>
+            </div>
+            <div class="sector-card k-reveal k-reveal-d1">
+                <i class="fa-solid fa-chart-line sector-card__icon"></i>
+                <div class="sector-card__name">Finance &amp; Banque</div>
+                <div class="sector-card__desc">Institutions financières, microfinance</div>
+            </div>
+            <div class="sector-card k-reveal k-reveal-d2">
+                <i class="fa-solid fa-mobile-screen sector-card__icon"></i>
+                <div class="sector-card__name">Télécoms &amp; Tech</div>
+                <div class="sector-card__desc">Startups, opérateurs, entreprises numériques</div>
+            </div>
+            <div class="sector-card k-reveal k-reveal-d3">
+                <i class="fa-solid fa-truck sector-card__icon"></i>
+                <div class="sector-card__name">Commerce &amp; Logistique</div>
+                <div class="sector-card__desc">Distribution, supply chain, négoce</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CTA FINAL
+══════════════════════════════════════════════════ -->
+<section class="services-cta" aria-label="Prise de contact">
+    <div class="services-cta__inner">
+        <div class="k-tag k-reveal" style="justify-content:center;">Parlons de votre projet</div>
+        <h2 class="services-cta__title k-reveal k-reveal-d1">
+            Quel service<br>correspond à<br><span class="k-gold">votre besoin ?</span>
+        </h2>
+        <p class="services-cta__sub k-reveal k-reveal-d2">
+            Chaque organisation est unique. Contactez-nous pour un diagnostic gratuit
+            et construisons ensemble la solution adaptée à votre contexte.
+        </p>
+        <div class="services-cta__btns k-reveal k-reveal-d3">
+            <a href="{% url 'contact' %}" class="k-btn k-btn-primary">
+                <i class="fa-solid fa-paper-plane"></i>
+                Demander un diagnostic gratuit
+            </a>
+            <a href="{% url 'formations' %}" class="k-btn k-btn-outline">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Voir les formations
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

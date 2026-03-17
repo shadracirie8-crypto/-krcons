@@ -1,198 +1,1220 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Accueil - G-VAD{% endblock %}
+{% block title %}KRAAK Consulting — Stratégie. Formation. Impact.{% endblock %}
+
+{% block extra_css %}
+
+/* ═══════════════════════════════════════════════
+   HOME — HERO
+═══════════════════════════════════════════════ */
+.hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Grain de texture sur toute la hero */
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ── Colonne gauche ── */
+.hero__left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 9rem 4rem 6rem 5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: heroFade 0.9s var(--ease-out) 0.1s forwards;
+}
+.hero__eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px; height: 1px;
+    background: var(--k-gold);
+}
+
+.hero__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 5.2vw, 5.8rem);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: heroFade 0.9s var(--ease-out) 0.25s forwards;
+}
+.hero__title em {
+    font-style: normal;
+    color: var(--k-gold);
+    position: relative;
+}
+/* Soulignement décoratif sous "Impact" */
+.hero__title .underlined {
+    position: relative;
+    display: inline-block;
+}
+.hero__title .underlined::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: -4px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--k-gold), transparent);
+    border-radius: 2px;
+}
+
+.hero__desc {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--k-white-60);
+    max-width: 460px;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: heroFade 0.9s var(--ease-out) 0.4s forwards;
+}
+
+.hero__actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: heroFade 0.9s var(--ease-out) 0.55s forwards;
+}
+
+/* Indicateur de scroll */
+.hero__scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    opacity: 0;
+    animation: heroFade 1s var(--ease-out) 1s forwards;
+}
+.hero__scroll-line {
+    width: 30px; height: 1px;
+    background: var(--k-white-30);
+    position: relative;
+    overflow: hidden;
+}
+.hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    left: -100%; top: 0;
+    width: 100%; height: 100%;
+    background: var(--k-gold);
+    animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine {
+    0%   { left: -100%; }
+    50%  { left: 0; }
+    100% { left: 100%; }
+}
+
+/* ── Colonne droite (visuel) ── */
+.hero__right {
+    position: relative;
+    background: var(--k-dark);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Image de fond avec overlay */
+.hero__bg-img {
+    position: absolute;
+    inset: 0;
+    background: url('{% static "images/hero-bg.jpg" %}') center/cover no-repeat;
+    opacity: 0.18;
+    filter: grayscale(40%);
+}
+
+/* Orbe lumineux */
+.hero__orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+}
+.hero__orb--1 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(201,168,76,0.14), transparent 70%);
+    top: -80px; right: -80px;
+    animation: orbFloat 8s ease-in-out infinite;
+}
+.hero__orb--2 {
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08), transparent 70%);
+    bottom: 40px; left: 40px;
+    animation: orbFloat 11s ease-in-out infinite reverse;
+}
+@keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0); }
+    50%       { transform: translate(20px, -20px); }
+}
+
+/* Anneaux géométriques animés */
+.hero__geo {
+    position: relative;
+    width: 380px; height: 380px;
+    flex-shrink: 0;
+}
+.geo-ring {
+    position: absolute;
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(201,168,76,0.18);
+    animation: rotateSlow linear infinite;
+}
+.geo-ring:nth-child(1) { width: 340px; height: 340px; animation-duration: 42s; }
+.geo-ring:nth-child(2) { width: 240px; height: 240px; animation-duration: 28s; animation-direction: reverse; border-color: rgba(201,168,76,0.32); }
+.geo-ring:nth-child(3) { width: 140px; height: 140px; animation-duration: 18s; border-color: rgba(201,168,76,0.55); }
+@keyframes rotateSlow {
+    from { transform: translate(-50%,-50%) rotate(0deg); }
+    to   { transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+.geo-ring:nth-child(1)::before,
+.geo-ring:nth-child(2)::before {
+    content: '';
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--k-gold);
+    border-radius: 50%;
+    top: -4px; left: 50%;
+    margin-left: -4px;
+    box-shadow: 0 0 12px var(--k-gold);
+}
+
+.geo-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 2;
+}
+.geo-k {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 5.5rem;
+    color: var(--k-gold);
+    line-height: 1;
+    text-shadow: 0 0 60px rgba(201,168,76,0.3);
+    animation: heroFade 1s var(--ease-out) 0.6s both;
+}
+.geo-sub {
+    font-size: 0.62rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-top: 0.3rem;
+}
+
+/* Stats en bas hero droite */
+.hero__stats {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 1.8rem 2rem;
+    background: linear-gradient(to top, rgba(9,9,10,0.9) 60%, transparent);
+    border-top: 1px solid var(--k-gold-line);
+}
+.hero__stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: var(--k-gold);
+    line-height: 1;
+}
+.hero__stat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    margin-top: 0.3rem;
+}
+
+@keyframes heroFade {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════
+   À PROPOS RAPIDE
+═══════════════════════════════════════════════ */
+.about-band {
+    background: var(--k-dark);
+    padding: 5rem 2.5rem;
+    border-top: 1px solid var(--k-gold-line);
+    border-bottom: 1px solid var(--k-gold-line);
+}
+.about-band__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 5rem;
+    align-items: center;
+}
+.about-band__quote {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+.about-band__body {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--k-white-60);
+    margin-bottom: 2rem;
+}
+.about-band__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.k-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--k-gold-line);
+    border-radius: 100px;
+    color: var(--k-gold);
+}
+.k-pill::before { content: '✦'; font-size: 0.5rem; }
+
+/* ═══════════════════════════════════════════════
+   SERVICES (CARDS)
+═══════════════════════════════════════════════ */
+.services {
+    background: var(--k-black);
+    padding: 7rem 2.5rem;
+}
+.services__header {
+    max-width: 1300px;
+    margin: 0 auto 4rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+.services__grid {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--k-gold-line);
+    border: 1px solid var(--k-gold-line);
+}
+.service-card {
+    background: var(--k-black);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.35s;
+    display: flex;
+    flex-direction: column;
+}
+.service-card::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 100%; height: 2px;
+    background: var(--k-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-out);
+}
+.service-card:hover { background: var(--k-mid); }
+.service-card:hover::after { transform: scaleX(1); }
+
+.service-card__img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 2px;
+    margin-bottom: 1.8rem;
+    filter: grayscale(30%) brightness(0.85);
+    transition: filter 0.4s;
+}
+.service-card:hover .service-card__img {
+    filter: grayscale(0%) brightness(0.95);
+}
+.service-card__num {
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    margin-bottom: 0.8rem;
+}
+.service-card__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.7rem;
+    line-height: 1.3;
+}
+.service-card__desc {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--k-white-60);
+    flex: 1;
+    margin-bottom: 1.5rem;
+}
+.service-card__link {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: gap 0.2s;
+}
+.service-card__link:hover { gap: 0.8rem; color: var(--k-gold-light); }
+
+/* ═══════════════════════════════════════════════
+   STATS BAND
+═══════════════════════════════════════════════ */
+.stats-band {
+    background: var(--k-dark);
+    padding: 5rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--k-gold-line);
+    border-bottom: 1px solid var(--k-gold-line);
+}
+/* Lignes décoratives en arrière-plan */
+.stats-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent calc(25% - 1px),
+            var(--k-gold-line) calc(25% - 1px),
+            var(--k-gold-line) 25%
+        );
+    pointer-events: none;
+}
+.stats-band__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    position: relative;
+    z-index: 1;
+}
+.stat-item {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+.stat-item__num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    color: var(--k-gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    /* Compteur animé via JS */
+}
+.stat-item__label {
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-white-60);
+}
+.stat-item__sep {
+    width: 24px; height: 1px;
+    background: var(--k-gold);
+    margin: 0.6rem auto;
+}
+
+/* ═══════════════════════════════════════════════
+   TEAM
+═══════════════════════════════════════════════ */
+.team {
+    background: var(--k-black);
+    padding: 7rem 2.5rem;
+}
+.team__header {
+    max-width: 1300px;
+    margin: 0 auto 4rem;
+}
+.team__grid {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+.team-card {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform 0.35s var(--ease-out), box-shadow 0.35s;
+}
+.team-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+}
+.team-card__img-wrap {
+    position: relative;
+    overflow: hidden;
+    height: 260px;
+}
+.team-card__img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(25%) brightness(0.85);
+    transition: filter 0.4s, transform 0.5s var(--ease-out);
+}
+.team-card:hover .team-card__img {
+    filter: grayscale(0%) brightness(0.95);
+    transform: scale(1.04);
+}
+.team-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(9,9,10,0.85), transparent 50%);
+}
+.team-card__body {
+    padding: 1.5rem 1.8rem;
+}
+.team-card__role {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--k-gold);
+    margin-bottom: 0.3rem;
+}
+.team-card__name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+}
+.team-card__spec {
+    font-size: 0.8rem;
+    color: var(--k-white-60);
+}
+
+/* ═══════════════════════════════════════════════
+   INSCRIPTION (FORM SECTION)
+═══════════════════════════════════════════════ */
+.inscription {
+    background: var(--k-dark);
+    padding: 7rem 2.5rem;
+    border-top: 1px solid var(--k-gold-line);
+    position: relative;
+    overflow: hidden;
+}
+/* Carré décoratif */
+.inscription::after {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 400px; height: 400px;
+    border: 1px solid var(--k-gold-line);
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+.inscription__inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 6rem;
+    align-items: start;
+}
+.inscription__pitch {
+    position: sticky;
+    top: 8rem;
+}
+.inscription__why {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+.why-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+.why-item__icon {
+    width: 36px; height: 36px;
+    background: var(--k-gold-dim);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--k-gold);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.why-item__text {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--k-white-60);
+}
+.why-item__text strong {
+    color: var(--k-white);
+    font-weight: 500;
+}
+
+/* Formulaire */
+.k-form {
+    background: var(--k-mid);
+    border: 1px solid var(--k-gold-line);
+    border-radius: 4px;
+    padding: 3rem;
+}
+.k-form__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+}
+.k-form__sub {
+    font-size: 0.83rem;
+    color: var(--k-white-60);
+    margin-bottom: 2rem;
+}
+.k-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+.k-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.k-form-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--k-white-30);
+    font-weight: 400;
+}
+.k-form-input,
+.k-form-select {
+    background: var(--k-surface);
+    border: 1px solid rgba(244,241,232,0.1);
+    border-radius: var(--k-radius);
+    color: var(--k-white);
+    padding: 0.8rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+}
+.k-form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    cursor: pointer;
+}
+.k-form-input::placeholder { color: var(--k-white-30); }
+.k-form-input:focus,
+.k-form-select:focus {
+    border-color: var(--k-gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+}
+.k-form-input.error,
+.k-form-select.error {
+    border-color: #e05555;
+}
+.k-form__submit {
+    width: 100%;
+    padding: 1rem;
+    font-size: 0.82rem;
+    margin-top: 0.5rem;
+    justify-content: center;
+}
+
+/* ═══════════════════════════════════════════════
+   CTA BANDE FINALE
+═══════════════════════════════════════════════ */
+.cta-band {
+    background: var(--k-gold);
+    padding: 5rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.cta-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 12px,
+        rgba(0,0,0,0.04) 12px,
+        rgba(0,0,0,0.04) 13px
+    );
+}
+.cta-band__content { position: relative; z-index: 1; }
+.cta-band__title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    color: var(--k-black);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.8rem;
+}
+.cta-band__sub {
+    font-size: 1rem;
+    color: rgba(9,9,10,0.65);
+    margin-bottom: 2.5rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.cta-band .k-btn-primary {
+    background: var(--k-black);
+    color: var(--k-gold);
+}
+.cta-band .k-btn-primary:hover {
+    background: var(--k-dark);
+    color: var(--k-gold-light);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE HOME
+═══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero__right { display: none; }
+    .hero__left { padding: 8rem 2rem 5rem; }
+    .about-band__inner { grid-template-columns: 1fr; gap: 2rem; }
+    .services__grid { grid-template-columns: 1fr 1fr; }
+    .stats-band__inner { grid-template-columns: repeat(2, 1fr); }
+    .team__grid { grid-template-columns: 1fr 1fr; }
+    .inscription__inner { grid-template-columns: 1fr; gap: 3rem; }
+    .inscription__pitch { position: static; }
+}
+@media (max-width: 640px) {
+    .hero__left { padding: 7rem 1.2rem 4rem; }
+    .services__grid { grid-template-columns: 1fr; }
+    .stats-band__inner { grid-template-columns: 1fr 1fr; }
+    .team__grid { grid-template-columns: 1fr; }
+    .k-form { padding: 2rem 1.5rem; }
+    .k-form-row { grid-template-columns: 1fr; }
+    .hero__scroll { left: 1.2rem; }
+}
+
+{% endblock %}
+
 
 {% block content %}
-  <style>
-    body {
-      background-color: #f8fbff;
-      color: #1a1a2e;
-      font-family: 'Poppins', sans-serif;
-    }
 
-    .hero {
-      background: linear-gradient(rgba(0, 48, 143, 0.7), rgba(0, 48, 143, 0.7)),
-                  url('images/hero-bg.jpg') center/cover no-repeat;
-      color: white;
-      text-align: center;
-      padding: 120px 20px;
-    }
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<section class="hero" id="accueil" aria-label="Section principale">
 
-    .hero h1 {
-      font-size: 2.8rem;
-      font-weight: 700;
-    }
+    <!-- Gauche -->
+    <div class="hero__left">
+        <span class="hero__eyebrow">Conseil · Formation · Transformation</span>
 
-    .hero p {
-      font-size: 1.2rem;
-      max-width: 700px;
-      margin: 20px auto;
-    }
+        <h1 class="hero__title">
+            Accélérez<br>
+            votre <em>succès</em><br>
+            avec <span class="underlined">KRAAK</span>.
+        </h1>
 
-    .section-title {
-      text-align: center;
-      margin: 70px 0 40px;
-      color: #00308f;
-      font-weight: 600;
-    }
+        <p class="hero__desc">
+            KRAAK Consulting accompagne les entreprises et les professionnels
+            ambitieux dans l'innovation, la formation et la transformation
+            stratégique — avec méthode, rigueur et audace.
+        </p>
 
-    .card {
-      border: none;
-      border-radius: 15px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      transition: transform 0.3s;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-    }
-
-    .stats {
-      background-color: #00308f;
-      color: white;
-      padding: 60px 0;
-      text-align: center;
-    }
-
-    .stats h2 {
-      font-size: 2.5rem;
-      font-weight: bold;
-    }
-
-    .form-section {
-      background-color: #e9f3ff;
-      padding: 70px 0;
-    }
-
-    footer {
-      background-color: #001f54;
-      color: white;
-      text-align: center;
-      padding: 25px 0;
-    }
-
-    footer a {
-      color: #00b4ff;
-      text-decoration: none;
-    }
-
-    .team img {
-      border-radius: 50%;
-      width: 120px;
-      height: 120px;
-      object-fit: cover;
-    }
-  </style>
-</head>
-
-<body>
-
-  <!-- HERO SECTION -->
-  <section class="hero">
-    <h1>Nous construisons l'avenir du numérique en Afrique</h1>
-    <p>Chez G-VAD, nous développons des solutions innovantes et formons les futurs leaders de la Tech. Apprenez, créez et innovez avec nous.</p>
-    <a href="#inscription" class="btn btn-light btn-lg mt-3">Je m'inscris</a>
-  </section>
-
-  <!-- ABOUT -->
-  <div class="container">
-    <h2 class="section-title">Tout commence par l'apprentissage</h2>
-    <p class="text-center mb-5">
-      G-VAD est une entreprise de solutions et d’innovation informatique dont la mission est de simplifier l’accès à la technologie.
-      Nous offrons des formations modernes et des solutions logicielles performantes pour accélérer la transformation digitale en Afrique.
-    </p>
-
-    <!-- CARDS SECTION -->
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="card p-3 text-center">
-          <img src="{% static 'images/form1.jpg' %}" class="card-img-top rounded-3 mb-3" alt="Formation">
-          <h5 class="card-title">Formations axées carrière</h5>
-          <p>Acquérez les compétences nécessaires pour décrocher un emploi dans la Tech grâce à nos programmes pratiques.</p>
+        <div class="hero__actions">
+            <a href="#inscription" class="k-btn k-btn-primary">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Rejoindre une formation
+            </a>
+            <a href="{% url 'services' %}" class="k-btn k-btn-outline">
+                Nos services <i class="fa-solid fa-arrow-right"></i>
+            </a>
         </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card p-3 text-center">
-          <img src="{% static 'images/form2.jpg' %}" class="card-img-top rounded-3 mb-3" alt="Compétences">
-          <h5 class="card-title">Formations axées compétences</h5>
-          <p>Développez de nouvelles compétences pour rester à la pointe et faire évoluer votre carrière.</p>
+
+        <div class="hero__scroll">
+            <div class="hero__scroll-line"></div>
+            Défiler pour découvrir
         </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card p-3 text-center">
-          <img src="{% static 'images/form3.jpg' %}" class="card-img-top rounded-3 mb-3" alt="Hackerspace">
-          <h5 class="card-title">Hackerspaces & Communauté</h5>
-          <p>Rejoignez un espace d’innovation et d’échanges, pour apprendre, partager et créer ensemble.</p>
-        </div>
-      </div>
     </div>
-  </div>
 
-  <!-- STATS SECTION -->
-  <section class="stats mt-5">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-2"><h2>+2000</h2><p>Étudiants formés</p></div>
-        <div class="col-md-2"><h2>+50</h2><p>Instructeurs</p></div>
-        <div class="col-md-2"><h2>+10</h2><p>Entreprises partenaires</p></div>
-        <div class="col-md-2"><h2>+2</h2><p>Pays</p></div>
-        <div class="col-md-2"><h2>+25</h2><p>Formations</p></div>
-        <div class="col-md-2"><h2>+5</h2><p>Années d'expérience</p></div>
-      </div>
+    <!-- Droite (visuel) -->
+    <div class="hero__right">
+        <div class="hero__bg-img"></div>
+        <div class="hero__orb hero__orb--1"></div>
+        <div class="hero__orb hero__orb--2"></div>
+
+        <div class="hero__geo" aria-hidden="true">
+            <div class="geo-ring"></div>
+            <div class="geo-ring"></div>
+            <div class="geo-ring"></div>
+            <div class="geo-center">
+                <div class="geo-k">K</div>
+                <div class="geo-sub">Consulting</div>
+            </div>
+        </div>
+
+        <!-- Stats flottantes -->
+        <div class="hero__stats" aria-label="Chiffres clés">
+            <div class="text-center">
+                <div class="hero__stat-num" data-count="1500">0</div>
+                <div class="hero__stat-label">Professionnels formés</div>
+            </div>
+            <div class="text-center">
+                <div class="hero__stat-num" data-count="40">0</div>
+                <div class="hero__stat-label">Formateurs experts</div>
+            </div>
+            <div class="text-center">
+                <div class="hero__stat-num" data-count="20">0</div>
+                <div class="hero__stat-label">Programmes</div>
+            </div>
+            <div class="text-center">
+                <div class="hero__stat-num" data-count="98">0</div>
+                <div class="hero__stat-label">% Satisfaction</div>
+            </div>
+        </div>
     </div>
-  </section>
 
-  <!-- TEAM SECTION -->
-  <div class="container team mt-5">
-    <h2 class="section-title">Notre équipe</h2>
-    <div class="row justify-content-center g-4">
-      <div class="col-md-3 text-center">
-        <img src="{% static 'images/JEAN.jpg' %}" alt="Membre 1">
-        <h6 class="mt-3 mb-0">Jean de Dieu Gnako</h6>
-        <small>Chef de Projet</small>
-      </div>
-      <div class="col-md-3 text-center">
-        <img src="{% static 'images/PRINCE.jpg' %}" alt="Membre 2">
-        <h6 class="mt-3 mb-0">Shadrac Irié</h6>
-        <small>Développeur Fullstack</small>
-      </div>
-      <div class="col-md-3 text-center">
-        <img src="{% static 'images/HENRY.jpg' %}" alt="Membre 3">
-        <h6 class="mt-3 mb-0">Mr Henry</h6>
-        <small>Monteur vidéo</small>
-      </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     À PROPOS RAPIDE
+══════════════════════════════════════════════════ -->
+<section class="about-band" aria-label="À propos de KRAAK">
+    <div class="about-band__inner">
+        <div class="k-reveal">
+            <div class="k-tag">Notre mission</div>
+            <p class="about-band__quote">
+                Transformer le potentiel en <em style="color:var(--k-gold);font-style:normal;">performance durable.</em>
+            </p>
+        </div>
+        <div class="k-reveal k-reveal-d2">
+            <p class="about-band__body">
+                KRAAK Consulting est un cabinet spécialisé dans le conseil stratégique, la formation
+                professionnelle et l'accompagnement en transformation digitale. Nous aidons les
+                organisations et les talents à acquérir les compétences nécessaires pour réussir
+                dans l'économie moderne.
+            </p>
+            <p class="about-band__body">
+                Notre approche allie rigueur analytique, outils éprouvés et proximité humaine
+                pour produire des résultats concrets et mesurables.
+            </p>
+            <div class="about-band__pills">
+                <span class="k-pill">Excellence</span>
+                <span class="k-pill">Intégrité</span>
+                <span class="k-pill">Innovation</span>
+                <span class="k-pill">Impact</span>
+                <span class="k-pill">Proximité</span>
+            </div>
+        </div>
     </div>
-  </div>
+</section>
 
-  <!-- FORMULAIRE D'INSCRIPTION -->
-  <section id="inscription" class="form-section mt-5">
-    <div class="container">
-      <h2 class="section-title">Inscrivez-vous maintenant</h2>
-      <form class="row g-3 justify-content-center">
-        <div class="col-md-5">
-          <input type="text" class="form-control" placeholder="Nom complet *" required>
+<!-- ══════════════════════════════════════════════════
+     SERVICES
+══════════════════════════════════════════════════ -->
+<section class="services" id="services" aria-label="Nos services">
+    <div class="services__header">
+        <div>
+            <div class="k-tag k-reveal">Ce que nous faisons</div>
+            <h2 class="k-heading k-heading-lg k-reveal k-reveal-d1">
+                Nos services,<br>votre <span class="k-gold">avantage.</span>
+            </h2>
         </div>
-        <div class="col-md-5">
-          <input type="email" class="form-control" placeholder="Email *" required>
-        </div>
-        <div class="col-md-5">
-          <input type="text" class="form-control" placeholder="Numéro de téléphone *" required>
-        </div>
-        <div class="col-md-5">
-          <select class="form-select" required>
-            <option value="">Choisis ta formation</option>
-            <option>Développement Web</option>
-            <option>Cybersécurité</option>
-            <option>Data Science</option>
-            <option>Design UI/UX</option>
-          </select>
-        </div>
-        <div class="col-md-10 text-center mt-3">
-          <button type="submit" class="btn btn-primary btn-lg px-5">Je m'inscris</button>
-        </div>
-      </form>
+        <p class="k-body k-reveal k-reveal-d2" style="max-width:320px;">
+            Une offre intégrée pour couvrir tous vos besoins — du diagnostic initial à l'implémentation.
+        </p>
     </div>
-  </section>
 
- {% endblock %}
+    <div class="services__grid">
+
+        <!-- Service 1 -->
+        <article class="service-card k-reveal">
+            <img src="{% static 'images/form1.jpg' %}"
+                 alt="Formations professionnelles KRAAK"
+                 class="service-card__img">
+            <span class="service-card__num">01 — Formation</span>
+            <h3 class="service-card__title">Formations professionnelles</h3>
+            <p class="service-card__desc">
+                Nos programmes pratiques permettent aux étudiants et professionnels
+                de développer des compétences recherchées et applicables immédiatement.
+            </p>
+            <a href="{% url 'formations' %}" class="service-card__link">
+                Voir les programmes <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </article>
+
+        <!-- Service 2 -->
+        <article class="service-card k-reveal k-reveal-d2">
+            <img src="{% static 'images/form2.jpg' %}"
+                 alt="Conseil en transformation digitale"
+                 class="service-card__img">
+            <span class="service-card__num">02 — Conseil</span>
+            <h3 class="service-card__title">Conseil en transformation digitale</h3>
+            <p class="service-card__desc">
+                Nous accompagnons les entreprises dans l'adoption des technologies
+                numériques et l'amélioration de leurs processus métier.
+            </p>
+            <a href="{% url 'services' %}" class="service-card__link">
+                En savoir plus <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </article>
+
+        <!-- Service 3 -->
+        <article class="service-card k-reveal k-reveal-d3">
+            <img src="{% static 'images/form3.jpg' %}"
+                 alt="Innovation et développement"
+                 class="service-card__img">
+            <span class="service-card__num">03 — Innovation</span>
+            <h3 class="service-card__title">Innovation & développement</h3>
+            <p class="service-card__desc">
+                Nous concevons des solutions numériques modernes pour aider
+                les organisations à innover et à rester compétitives.
+            </p>
+            <a href="{% url 'services' %}" class="service-card__link">
+                Découvrir <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     STATS
+══════════════════════════════════════════════════ -->
+<section class="stats-band" aria-label="Chiffres clés KRAAK Consulting">
+    <div class="stats-band__inner">
+
+        <div class="stat-item k-reveal">
+            <div class="stat-item__num" data-count="1500">0</div>
+            <div class="stat-item__sep"></div>
+            <div class="stat-item__label">Professionnels formés</div>
+        </div>
+
+        <div class="stat-item k-reveal k-reveal-d2">
+            <div class="stat-item__num" data-count="40">0</div>
+            <div class="stat-item__sep"></div>
+            <div class="stat-item__label">Formateurs experts</div>
+        </div>
+
+        <div class="stat-item k-reveal k-reveal-d3">
+            <div class="stat-item__num" data-count="20">0</div>
+            <div class="stat-item__sep"></div>
+            <div class="stat-item__label">Programmes actifs</div>
+        </div>
+
+        <div class="stat-item k-reveal k-reveal-d4">
+            <div class="stat-item__num" data-count="5">0</div>
+            <div class="stat-item__sep"></div>
+            <div class="stat-item__label">Années d'expérience</div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     ÉQUIPE
+══════════════════════════════════════════════════ -->
+<section class="team" id="equipe" aria-label="Notre équipe">
+    <div class="team__header">
+        <div class="k-tag k-reveal">Les visages de KRAAK</div>
+        <h2 class="k-heading k-heading-lg k-reveal k-reveal-d1">
+            Une équipe d'<span class="k-gold">experts</span><br>à votre service.
+        </h2>
+        <div class="k-divider k-reveal k-reveal-d2"></div>
+    </div>
+
+    <div class="team__grid">
+
+        <!-- Membre 1 -->
+        <article class="team-card k-reveal">
+            <div class="team-card__img-wrap">
+                <img src="{% static 'images/team1.jpg' %}"
+                     alt="Directeur Général KRAAK Consulting"
+                     class="team-card__img">
+                <div class="team-card__overlay"></div>
+            </div>
+            <div class="team-card__body">
+                <div class="team-card__role">Directeur Général</div>
+                <div class="team-card__name">KRAAK Consulting</div>
+                <div class="team-card__spec">Stratégie · Leadership · Vision</div>
+            </div>
+        </article>
+
+        <!-- Membre 2 -->
+        <article class="team-card k-reveal k-reveal-d2">
+            <div class="team-card__img-wrap">
+                <img src="{% static 'images/team2.jpg' %}"
+                     alt="Responsable Formation"
+                     class="team-card__img">
+                <div class="team-card__overlay"></div>
+            </div>
+            <div class="team-card__body">
+                <div class="team-card__role">Responsable Formation</div>
+                <div class="team-card__name">Expert Transformation</div>
+                <div class="team-card__spec">Formation · Pédagogie · Digital</div>
+            </div>
+        </article>
+
+        <!-- Membre 3 -->
+        <article class="team-card k-reveal k-reveal-d3">
+            <div class="team-card__img-wrap">
+                <img src="{% static 'images/team3.jpg' %}"
+                     alt="Consultant IT"
+                     class="team-card__img">
+                <div class="team-card__overlay"></div>
+            </div>
+            <div class="team-card__body">
+                <div class="team-card__role">Consultant IT</div>
+                <div class="team-card__name">Solutions Numériques</div>
+                <div class="team-card__spec">Tech · Innovation · Systèmes</div>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     INSCRIPTION
+══════════════════════════════════════════════════ -->
+<section class="inscription" id="inscription" aria-label="Formulaire d'inscription">
+    <div class="inscription__inner">
+
+        <!-- Pitch gauche -->
+        <div class="inscription__pitch k-reveal">
+            <div class="k-tag">Passez à l'action</div>
+            <h2 class="k-heading k-heading-lg">
+                Inscrivez-vous<br>à une <span class="k-gold">formation.</span>
+            </h2>
+            <div class="k-divider"></div>
+            <p class="k-body" style="margin-bottom:2rem;">
+                Rejoignez des centaines de professionnels qui ont transformé
+                leur carrière avec KRAAK Consulting.
+            </p>
+
+            <div class="inscription__why">
+                <div class="why-item">
+                    <div class="why-item__icon"><i class="fa-solid fa-check"></i></div>
+                    <div class="why-item__text">
+                        <strong>Formateurs experts</strong> — Intervenants issus du terrain avec une expérience concrète.
+                    </div>
+                </div>
+                <div class="why-item">
+                    <div class="why-item__icon"><i class="fa-solid fa-certificate"></i></div>
+                    <div class="why-item__text">
+                        <strong>Certification reconnue</strong> — Obtenez un certificat valorisable sur LinkedIn.
+                    </div>
+                </div>
+                <div class="why-item">
+                    <div class="why-item__icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="why-item__text">
+                        <strong>Réseau KRAAK</strong> — Intégrez une communauté active de professionnels.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="k-reveal k-reveal-d2">
+            <div class="k-form">
+                <div class="k-form__title">Votre inscription</div>
+                <div class="k-form__sub">Remplissez le formulaire, notre équipe vous contacte sous 24h.</div>
+
+               <form method="POST" action="{% url 'inscription_generale' %}" ...>
+                    {% csrf_token %}
+
+                    <div class="k-form-row" style="margin-bottom:1rem;">
+                        <div class="k-form-group">
+                            <label class="k-form-label" for="prenom">Prénom *</label>
+                            <input type="text" id="prenom" name="prenom"
+                                   class="k-form-input" placeholder="Jean" required>
+                        </div>
+                        <div class="k-form-group">
+                            <label class="k-form-label" for="nom">Nom *</label>
+                            <input type="text" id="nom" name="nom"
+                                   class="k-form-input" placeholder="Kouassi" required>
+                        </div>
+                    </div>
+
+                    <div class="k-form-group" style="margin-bottom:1rem;">
+                        <label class="k-form-label" for="email">Email professionnel *</label>
+                        <input type="email" id="email" name="email"
+                               class="k-form-input" placeholder="jean@entreprise.com" required>
+                    </div>
+
+                    <div class="k-form-group" style="margin-bottom:1rem;">
+                        <label class="k-form-label" for="telephone">Téléphone *</label>
+                        <input type="tel" id="telephone" name="telephone"
+                               class="k-form-input" placeholder="+225 07 00 00 00 00" required>
+                    </div>
+
+                    <div class="k-form-group" style="margin-bottom:1rem;">
+                        <label class="k-form-label" for="organisation">Organisation</label>
+                        <input type="text" id="organisation" name="organisation"
+                               class="k-form-input" placeholder="Nom de votre entreprise">
+                    </div>
+
+                    <div class="k-form-group" style="margin-bottom:1.8rem;">
+                        <label class="k-form-label" for="formation">Formation souhaitée *</label>
+                        <select id="formation" name="formation" class="k-form-select" required>
+                            <option value="" disabled selected>Choisissez une formation…</option>
+                            <option value="dev-web">Développement Web</option>
+                            <option value="data-science">Data Science</option>
+                            <option value="cybersecurite">Cybersécurité</option>
+                            <option value="gestion-projet">Gestion de projets numériques</option>
+                            <option value="leadership">Leadership & Management</option>
+                            <option value="autre">Autre (précisez en nous écrivant)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="k-btn k-btn-primary k-form__submit">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Envoyer ma demande
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CTA FINAL
+══════════════════════════════════════════════════ -->
+<section class="cta-band" aria-label="Appel à l'action">
+    <div class="cta-band__content">
+        <h2 class="cta-band__title k-reveal">
+            Prêt à transformer votre potentiel ?
+        </h2>
+        <p class="cta-band__sub k-reveal k-reveal-d1">
+            Contactez notre équipe dès aujourd'hui pour un diagnostic gratuit de vos besoins.
+        </p>
+        <a href="{% url 'contact' %}" class="k-btn k-btn-primary k-reveal k-reveal-d2">
+            Parlons de votre projet <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(() => {
+    /* ── Compteur animé ── */
+    function animateCount(el) {
+        const target = parseInt(el.dataset.count, 10);
+        const duration = 1800;
+        const start = performance.now();
+        const suffix = el.closest('.hero__stat-num, .stat-item__num') ? '+' : '';
+
+        (function tick(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            // Ease out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.floor(eased * target) + (progress >= 1 ? '+' : '');
+            if (progress < 1) requestAnimationFrame(tick);
+        })(start);
+    }
+
+    const counterEls = document.querySelectorAll('[data-count]');
+    if (counterEls.length) {
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    animateCount(e.target);
+                    obs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        counterEls.forEach(el => obs.observe(el));
+    }
+
+    /* ── Validation formulaire légère ── */
+    const form = document.getElementById('inscriptionForm');
+    if (form) {
+        form.addEventListener('submit', e => {
+            let valid = true;
+            form.querySelectorAll('[required]').forEach(field => {
+                field.classList.remove('error');
+                if (!field.value.trim()) {
+                    field.classList.add('error');
+                    valid = false;
+                }
+            });
+            if (!valid) {
+                e.preventDefault();
+                const first = form.querySelector('.error');
+                if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+        // Retirer l'erreur à la saisie
+        form.querySelectorAll('.k-form-input, .k-form-select').forEach(f => {
+            f.addEventListener('input', () => f.classList.remove('error'));
+        });
+    }
+})();
+</script>
+{% endblock %}

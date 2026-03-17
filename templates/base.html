@@ -1,171 +1,929 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Cabinet de Formation - G-VAD{% endblock %}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KRAAK Consulting — Stratégie. Formation. Impact.{% endblock %}</title>
 
-  <!-- ✅ Bootstrap 5 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Fonts: Syne (display) + DM Sans (body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 
-  <!-- ✅ Font Awesome -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Bootstrap 5 (structure uniquement) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
+    <style>
+        /* ═══════════════════════════════════════════════
+           VARIABLES KRAAK — Identité visuelle complète
+        ═══════════════════════════════════════════════ */
+        :root {
+            --k-black:      #09090a;
+            --k-dark:       #111113;
+            --k-mid:        #1b1b1e;
+            --k-surface:    #222226;
+            --k-white:      #f4f1e8;
+            --k-white-60:   rgba(244, 241, 232, 0.6);
+            --k-white-30:   rgba(244, 241, 232, 0.3);
+            --k-white-10:   rgba(244, 241, 232, 0.08);
+            --k-gold:       #c9a84c;
+            --k-gold-light: #e8cb78;
+            --k-gold-dim:   rgba(201, 168, 76, 0.18);
+            --k-gold-line:  rgba(201, 168, 76, 0.22);
+            --k-accent:     #d45a2a;
+            --k-radius:     3px;
+            --k-radius-lg:  8px;
+            --nav-h:        72px;
+            --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+        }
 
-  <!-- ✅ Styles personnalisés -->
-  <style>
-    body {
-      background-color: #f8fbff; /* Bleu très clair */
-      color: #0b2e5a;
-      font-family: 'Segoe UI', sans-serif;
-    }
+        /* ═══════════════════════════════════════════════
+           RESET & BASE
+        ═══════════════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .navbar {
-      background: linear-gradient(90deg, #004080, #007bff);
-      padding: 0.8rem 1rem;
-    }
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--k-gold) var(--k-black);
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--k-black); }
+        ::-webkit-scrollbar-thumb { background: var(--k-gold); border-radius: 2px; }
 
-    .navbar-brand {
-      font-weight: bold;
-      color: #fff !important;
-    }
+        body {
+            background: var(--k-black);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            color: var(--k-white);
+            overflow-x: hidden;
+            cursor: none;
+            -webkit-font-smoothing: antialiased;
+        }
 
-    .navbar-nav {
-      margin: 0 auto; /* Centrer la navigation */
-      gap: 2rem; /* Espacement entre les liens */
-    }
+        /* ═══════════════════════════════════════════════
+           CURSEUR PERSONNALISÉ
+        ═══════════════════════════════════════════════ */
+        #k-cursor {
+            width: 10px; height: 10px;
+            background: var(--k-gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s, background 0.2s, width 0.25s, height 0.25s;
+            mix-blend-mode: difference;
+        }
+        #k-cursor-ring {
+            width: 34px; height: 34px;
+            border: 1px solid rgba(201, 168, 76, 0.45);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out), border-color 0.3s;
+        }
+        body.cursor-hover #k-cursor { width: 18px; height: 18px; }
+        body.cursor-hover #k-cursor-ring { width: 56px; height: 56px; border-color: rgba(201, 168, 76, 0.7); }
 
-    .nav-link {
-      color: #e6f0ff !important;
-      font-weight: 500;
-      transition: color 0.3s ease;
-    }
+        @media (hover: none) {
+            #k-cursor, #k-cursor-ring { display: none; }
+            body { cursor: auto; }
+        }
 
-    .nav-link:hover, .nav-link.active {
-      color: #fff !important;
-      text-decoration: underline;
-    }
+        /* ═══════════════════════════════════════════════
+           BARRE DE PROGRESSION (LECTURE DE PAGE)
+        ═══════════════════════════════════════════════ */
+        #k-progress {
+            position: fixed;
+            top: 0; left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--k-gold), var(--k-gold-light));
+            width: 0%;
+            z-index: 10000;
+            transition: width 0.1s linear;
+        }
 
-    /* ✅ Animation au survol des icônes */
-    .social-icons a {
-      color: #e6f0ff;
-      transition: transform 0.3s ease, color 0.3s ease;
-    }
+        /* ═══════════════════════════════════════════════
+           NAVBAR
+        ═══════════════════════════════════════════════ */
+        .k-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--nav-h);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 2.5rem;
+            background: transparent;
+            transition: background 0.5s ease, height 0.4s var(--ease-out), box-shadow 0.4s;
+        }
+        .k-nav.scrolled {
+            background: rgba(9, 9, 10, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 1px 0 var(--k-gold-line);
+        }
+        .k-nav.scrolled { height: 62px; }
 
-    .social-icons a:hover {
-      transform: scale(1.2) rotate(8deg);
-      color: #00d9ff;
-    }
+        .k-nav__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
 
-    footer {
-      margin-top: 50px;
-      text-align: center;
-      padding: 15px;
-      background-color: #00264d;
-      color: white;
-      font-size: 0.95rem;
-    }
+        /* Logo */
+        .k-nav__logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: 0.08em;
+            color: var(--k-white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0;
+            line-height: 1;
+            user-select: none;
+        }
+        .k-nav__logo em {
+            font-style: normal;
+            color: var(--k-gold);
+        }
+        .k-nav__logo .logo-dot {
+            display: inline-block;
+            width: 6px; height: 6px;
+            background: var(--k-gold);
+            border-radius: 50%;
+            margin: 0 1px 6px;
+            flex-shrink: 0;
+        }
 
-    footer h4 span:first-child {
-      color: #fff;
-    }
+        /* Menu desktop */
+        .k-nav__links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            list-style: none;
+        }
+        .k-nav__links a {
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--k-white-60);
+            text-decoration: none;
+            padding: 0.45rem 0.9rem;
+            border-radius: var(--k-radius);
+            position: relative;
+            transition: color 0.25s;
+        }
+        .k-nav__links a::after {
+            content: '';
+            position: absolute;
+            left: 0.9rem; right: 0.9rem;
+            bottom: -2px;
+            height: 1px;
+            background: var(--k-gold);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s var(--ease-out);
+        }
+        .k-nav__links a:hover,
+        .k-nav__links a.active-link {
+            color: var(--k-white);
+        }
+        .k-nav__links a:hover::after,
+        .k-nav__links a.active-link::after {
+            transform: scaleX(1);
+        }
 
-    footer h4 span:last-child {
-      color: red;
-    }
-  </style>
+        /* CTA Espace Apprenant */
+        .k-nav__cta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--k-gold);
+            color: var(--k-black) !important;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.75rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.1em !important;
+            text-transform: uppercase !important;
+            padding: 0.55rem 1.3rem !important;
+            border-radius: var(--k-radius) !important;
+            text-decoration: none;
+            transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+            white-space: nowrap;
+        }
+        .k-nav__cta::after { display: none !important; }
+        .k-nav__cta:hover {
+            background: var(--k-gold-light);
+            color: var(--k-black) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(201, 168, 76, 0.3);
+        }
+        .k-nav__cta i { font-size: 0.9rem; }
+
+        /* Burger mobile */
+        .k-nav__burger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            width: 36px; height: 36px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            z-index: 1010;
+        }
+        .k-nav__burger span {
+            display: block;
+            height: 1.5px;
+            background: var(--k-white);
+            border-radius: 2px;
+            transition: transform 0.35s var(--ease-out), opacity 0.25s, width 0.3s;
+        }
+        .k-nav__burger span:nth-child(2) { width: 70%; margin-left: auto; }
+        .k-nav__burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+        .k-nav__burger.open span:nth-child(2) { opacity: 0; width: 100%; }
+        .k-nav__burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+        /* Drawer mobile */
+        .k-nav__drawer {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(9, 9, 10, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .k-nav__drawer.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .k-nav__drawer a {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--k-white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            padding: 0.4rem 1rem;
+            transition: color 0.2s;
+        }
+        .k-nav__drawer a:hover { color: var(--k-gold); }
+        .k-nav__drawer .drawer-cta {
+            margin-top: 2rem;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.85rem !important;
+            background: var(--k-gold);
+            color: var(--k-black) !important;
+            padding: 0.8rem 2.5rem !important;
+            border-radius: var(--k-radius);
+            font-weight: 700 !important;
+        }
+
+        /* ═══════════════════════════════════════════════
+           MAIN CONTENT (décalage navbar)
+        ═══════════════════════════════════════════════ */
+        main {
+            padding-top: var(--nav-h);
+        }
+
+        /* ═══════════════════════════════════════════════
+           UTILITAIRES GLOBAUX (réutilisables dans les pages)
+        ═══════════════════════════════════════════════ */
+        .k-section {
+            padding: 6rem 2.5rem;
+            position: relative;
+        }
+        .k-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .k-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.32em;
+            text-transform: uppercase;
+            color: var(--k-gold);
+            margin-bottom: 1rem;
+        }
+        .k-tag::before {
+            content: '';
+            display: block;
+            width: 22px; height: 1px;
+            background: var(--k-gold);
+            flex-shrink: 0;
+        }
+        .k-heading {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.025em;
+        }
+        .k-heading-xl { font-size: clamp(2.8rem, 5.5vw, 5.2rem); }
+        .k-heading-lg { font-size: clamp(2rem, 3.5vw, 3.5rem); }
+        .k-heading-md { font-size: clamp(1.4rem, 2.5vw, 2rem); }
+        .k-gold { color: var(--k-gold); }
+        .k-body {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--k-white-60);
+        }
+        .k-divider {
+            width: 48px; height: 2px;
+            background: var(--k-gold);
+            margin: 1.4rem 0;
+        }
+        .k-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            border-radius: var(--k-radius);
+            cursor: pointer;
+            transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+            padding: 0.85rem 2rem;
+        }
+        .k-btn-primary {
+            background: var(--k-gold);
+            color: var(--k-black);
+        }
+        .k-btn-primary:hover {
+            background: var(--k-gold-light);
+            color: var(--k-black);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(201, 168, 76, 0.28);
+        }
+        .k-btn-outline {
+            background: transparent;
+            color: var(--k-white);
+            border: 1px solid var(--k-white-30);
+        }
+        .k-btn-outline:hover {
+            border-color: var(--k-gold);
+            background: var(--k-gold-dim);
+            color: var(--k-white);
+            transform: translateY(-2px);
+        }
+
+        /* Révélation au scroll */
+        .k-reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out);
+        }
+        .k-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .k-reveal-d1 { transition-delay: 0.1s; }
+        .k-reveal-d2 { transition-delay: 0.2s; }
+        .k-reveal-d3 { transition-delay: 0.33s; }
+        .k-reveal-d4 { transition-delay: 0.46s; }
+        .k-reveal-d5 { transition-delay: 0.58s; }
+
+        /* ═══════════════════════════════════════════════
+           MESSAGES DJANGO (flash messages)
+        ═══════════════════════════════════════════════ */
+        .k-messages {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            pointer-events: none;
+            width: min(420px, calc(100vw - 2rem));
+        }
+        .k-message {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: var(--k-mid);
+            border: 1px solid var(--k-gold-line);
+            border-left: 3px solid var(--k-gold);
+            color: var(--k-white);
+            padding: 0.9rem 1.2rem;
+            border-radius: var(--k-radius-lg);
+            font-size: 0.88rem;
+            pointer-events: all;
+            animation: slideUp 0.4s var(--ease-out) both;
+        }
+        .k-message.error  { border-left-color: #e05555; }
+        .k-message.success { border-left-color: #4caf78; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ═══════════════════════════════════════════════
+           FOOTER
+        ═══════════════════════════════════════════════ */
+        .k-footer {
+            background: var(--k-dark);
+            border-top: 1px solid var(--k-gold-line);
+            padding: 4.5rem 2.5rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .k-footer::before {
+            content: 'K';
+            position: absolute;
+            right: -2rem; bottom: -4rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 22rem;
+            color: var(--k-gold-dim);
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .k-footer__grid {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr 1.5fr;
+            gap: 3rem;
+        }
+
+        .k-footer__logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.6rem;
+            letter-spacing: 0.06em;
+            color: var(--k-white);
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+        .k-footer__logo em {
+            font-style: normal;
+            color: var(--k-gold);
+        }
+        .k-footer__tagline {
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: var(--k-white-60);
+            max-width: 280px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Réseaux sociaux */
+        .k-footer__socials {
+            display: flex;
+            gap: 0.7rem;
+        }
+        .k-social {
+            width: 36px; height: 36px;
+            background: var(--k-white-10);
+            border: 1px solid var(--k-gold-line);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--k-white-60);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.25s;
+        }
+        .k-social:hover {
+            background: var(--k-gold);
+            color: var(--k-black);
+            border-color: var(--k-gold);
+            transform: translateY(-3px);
+        }
+
+        /* Colonnes footer */
+        .k-footer__col-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--k-gold);
+            margin-bottom: 1.2rem;
+        }
+        .k-footer__links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .k-footer__links a {
+            font-size: 0.88rem;
+            color: var(--k-white-60);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.2s, gap 0.2s;
+        }
+        .k-footer__links a::before {
+            content: '→';
+            font-size: 0.75rem;
+            color: var(--k-gold);
+            opacity: 0;
+            transform: translateX(-6px);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .k-footer__links a:hover { color: var(--k-white); gap: 0.8rem; }
+        .k-footer__links a:hover::before { opacity: 1; transform: translateX(0); }
+
+        /* Contact footer */
+        .k-footer__contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            margin-bottom: 0.9rem;
+        }
+        .k-footer__contact-item i {
+            color: var(--k-gold);
+            font-size: 0.8rem;
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+        .k-footer__contact-item span {
+            font-size: 0.85rem;
+            color: var(--k-white-60);
+            line-height: 1.5;
+        }
+
+        /* Bas de footer */
+        .k-footer__bottom {
+            max-width: 1300px;
+            margin: 3rem auto 0;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--k-white-10);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .k-footer__copy {
+            font-size: 0.75rem;
+            color: var(--k-white-30);
+        }
+        .k-footer__copy strong { color: var(--k-gold); font-weight: 600; }
+        .k-footer__legal {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+        .k-footer__legal a {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--k-white-30);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .k-footer__legal a:hover { color: var(--k-gold); }
+
+        /* ═══════════════════════════════════════════════
+           BOUTON WHATSAPP
+        ═══════════════════════════════════════════════ */
+        .k-whatsapp {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 52px; height: 52px;
+            background: #25d366;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            z-index: 900;
+            text-decoration: none;
+            box-shadow: 0 6px 28px rgba(37, 211, 102, 0.35);
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s;
+        }
+        .k-whatsapp:hover {
+            transform: scale(1.12) translateY(-3px);
+            box-shadow: 0 12px 36px rgba(37, 211, 102, 0.45);
+            color: white;
+        }
+        .k-whatsapp__pulse {
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(37, 211, 102, 0.4);
+            animation: pulse-ring 2.5s ease-out infinite;
+        }
+        @keyframes pulse-ring {
+            0%   { transform: scale(0.9); opacity: 1; }
+            80%  { transform: scale(1.4); opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* ═══════════════════════════════════════════════
+           RESPONSIVE
+        ═══════════════════════════════════════════════ */
+        @media (max-width: 1024px) {
+            .k-footer__grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .k-nav__links, .k-nav__cta { display: none; }
+            .k-nav__burger { display: flex; }
+            .k-nav__drawer { display: flex; }
+            .k-section { padding: 4.5rem 1.2rem; }
+            .k-footer { padding: 3rem 1.2rem 2rem; }
+            .k-footer__grid { grid-template-columns: 1fr; gap: 2rem; }
+            .k-footer__bottom { flex-direction: column; text-align: center; }
+            .k-footer__legal { justify-content: center; }
+            .k-footer::before { font-size: 14rem; right: -1rem; bottom: -2rem; }
+        }
+
+        /* ═══════════════════════════════════════════════
+           STYLES BLOC ENFANT (extensibles par les pages)
+        ═══════════════════════════════════════════════ */
+        {% block extra_css %}{% endblock %}
+    </style>
 </head>
+
 <body>
 
-  <!-- ✅ Barre de navigation -->
-  <nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container">
-      <a class="navbar-brand" href="{% url 'home' %}">🎓 G-VAD</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+    <!-- ░░ BARRE DE PROGRESSION ░░ -->
+    <div id="k-progress"></div>
 
-      <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
-        <ul class="navbar-nav">
-          <li class="nav-item">
-            <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">Accueil</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if '/formations' in request.path %}active{% endif %}" href="{% url 'formations' %}">Formations</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'paiement' %}">Faire un paiement</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'presentation' %}">Découvrir G-VAD</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#">Contacter l’assistance</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
+    <!-- ░░ CURSEUR ░░ -->
+    <div id="k-cursor"></div>
+    <div id="k-cursor-ring"></div>
 
-  <!-- ✅ Contenu principal -->
-  <div class="container mt-5">
-    {% block content %}
-    {% endblock %}
-  </div>
+    <!-- ════════════════════════════════════════
+         NAVBAR
+    ════════════════════════════════════════ -->
+    <nav class="k-nav" id="kNav" role="navigation" aria-label="Navigation principale">
+        <div class="k-nav__inner">
 
-  <!-- ✅ Pied de page -->
-  <footer class="bg-dark text-light py-5 mt-5">
-    <div class="container">
-      <div class="row">
-        <!-- Colonne 1 : Logo et adresse -->
-        <div class="col-md-4 mb-4">
-          <h4 class="fw-bold"><span>G</span><span>VAD</span></h4>
-          <p>Yopougon, Selmer en face du complexe sportif</p>
-          <p>📞 +225 07 10 43 84 84</p>
-          <p>✉️ info@g-vad.com</p>
+            <!-- Logo -->
+            <a class="k-nav__logo" href="{% url 'home' %}" aria-label="KRAAK Consulting - Accueil">
+                KRAA<em>K</em><span class="logo-dot"></span>
+            </a>
+
+            <!-- Liens desktop -->
+            <ul class="k-nav__links" role="list">
+                <li><a href="{% url 'home' %}" class="{% if request.path == '/' %}active-link{% endif %}">Accueil</a></li>
+                <li><a href="{% url 'about' %}" class="{% if 'about' in request.path %}active-link{% endif %}">À propos</a></li>
+                <li><a href="{% url 'services' %}" class="{% if 'services' in request.path %}active-link{% endif %}">Services</a></li>
+                <li><a href="{% url 'formations' %}" class="{% if 'formations' in request.path %}active-link{% endif %}">Formations</a></li>
+                <li><a href="{% url 'evenements' %}" class="{% if 'evenements' in request.path %}active-link{% endif %}">Événements</a></li>
+                <li><a href="{% url 'contact' %}" class="{% if 'contact' in request.path %}active-link{% endif %}">Contact</a></li>
+            </ul>
+
+            <!-- CTA -->
+            <a href="{% url 'assistance' %}" class="k-nav__cta">
+                <i class="fa-regular fa-circle-user"></i>
+                Espace Apprenant
+            </a>
+
+            <!-- Burger -->
+            <button class="k-nav__burger" id="kBurger" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
         </div>
+    </nav>
 
-        <!-- Colonne 2 : Liens -->
-        <div class="col-md-4 mb-4">
-          <h5 class="text-uppercase mb-3">Nos services</h5>
-          <ul class="list-unstyled">
-            <li><a href="{% url 'formations' %}" class="text-decoration-none text-light">Formations</a></li>
-            <li><a href="#" class="text-decoration-none text-light">Projets</a></li>
-            <li><a href="#" class="text-decoration-none text-light">Partenariats</a></li>
-           <li><a href="{% url 'politique_confidentialite' %}" class="text-decoration-none text-light">Politique de confidentialité</a></li>
-          </ul>
-        </div>
-
-        <!-- Colonne 3 : Réseaux sociaux -->
-        <div class="col-md-4 mb-4">
-          <h5 class="text-uppercase mb-3">Suivez-nous</h5>
-          <div class="d-flex gap-3 social-icons">
-            <a href="https://www.facebook.com/profile.php?id=61552362773690"><i class="fab fa-facebook-f fs-4"></i></a>
-            <a href="https://www.instagram.com/groupe_gvad?igsh=eXRiOXlkYTlmOHd0"><i class="fab fa-instagram fs-4"></i></a>
-            <a href="#"><i class="fab fa-linkedin fs-4"></i></a>
-            <a href="#"><i class="fab fa-twitter fs-4"></i></a>
-            <a href="https://www.tiktok.com/@global_virtual_a_d?_t=ZM-90lMlOmdWXo&_r=1" class="text-light fs-4"><i class="fab fa-tiktok"></i></a>
-          </div>
-        </div>
-      </div>
-
-      <hr class="border-light">
-      <div class="text-center mt-3">
-        <p class="mb-0">&copy; 2025 G-VAD — Tous droits réservés</p>
-      </div>
+    <!-- ░░ DRAWER MOBILE ░░ -->
+    <div class="k-nav__drawer" id="kDrawer" role="dialog" aria-modal="true" aria-label="Menu mobile">
+        <a href="/" onclick="closeDrawer()">Accueil</a>
+        <a href="#" onclick="closeDrawer()">À propos</a>
+        <a href="#" onclick="closeDrawer()">Services</a>
+        <a href="#" onclick="closeDrawer()">Formations</a>
+        <a href="#" onclick="closeDrawer()">Événements</a>
+        <a href="#" onclick="closeDrawer()">Contact</a>
+        <a href="#" class="drawer-cta">
+            <i class="fa-regular fa-circle-user me-2"></i>Espace Apprenant
+        </a>
     </div>
 
-    <!-- ✅ Bouton WhatsApp flottant -->
-    <a href="https://wa.me/2250710438484"
-       class="position-fixed bottom-0 end-0 m-4 btn btn-success rounded-circle shadow"
-       style="width:60px; height:60px; display:flex; justify-content:center; align-items:center; font-size:1.5rem;">
-       <i class="fab fa-whatsapp"></i>
+    <!-- ════════════════════════════════════════
+         MESSAGES DJANGO (flash notifications)
+    ════════════════════════════════════════ -->
+    {% if messages %}
+    <div class="k-messages" role="alert" aria-live="polite">
+        {% for message in messages %}
+        <div class="k-message {{ message.tags }}">
+            <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ════════════════════════════════════════
+         CONTENU PRINCIPAL
+    ════════════════════════════════════════ -->
+    <main id="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- ════════════════════════════════════════
+         FOOTER
+    ════════════════════════════════════════ -->
+    <footer class="k-footer" role="contentinfo">
+        <div class="k-footer__grid">
+
+            <!-- Colonne Marque -->
+            <div>
+                <span class="k-footer__logo">KRAA<em>K</em></span>
+                <p class="k-footer__tagline">
+                    L'excellence en conseil stratégique et formation de haut niveau. Nous accompagnons votre transformation professionnelle avec méthode et audace.
+                </p>
+                <div class="k-footer__socials">
+                    <a href="#" class="k-social" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="k-social" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="k-social" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="k-social" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+
+<!-- Colonne Navigation -->
+<div>
+    <div class="k-footer__col-title">Navigation</div>
+    <ul class="k-footer__links">
+        <li><a href="{% url 'about' %}">À propos</a></li>
+        <li><a href="{% url 'services' %}">Nos services</a></li>
+        <li><a href="{% url 'formations' %}">Formations</a></li>
+        <li><a href="{% url 'evenements' %}">Événements</a></li>
+        <li><a href="{% url 'contact' %}">Contact</a></li>
+        <li><a href="{% url 'politique' %}">Politique</a></li>
+    </ul>
+</div>
+
+            <!-- Colonne Ressources -->
+            <div>
+                <div class="k-footer__col-title">Ressources</div>
+                <ul class="k-footer__links">
+                    <li><a href="#">Blog & Insights</a></li>
+                    <li><a href="#">Cas clients</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Espace Apprenant</a></li>
+                    <li><a href="#">Carrières</a></li>
+                </ul>
+            </div>
+
+            <!-- Colonne Contact -->
+            <div>
+                <div class="k-footer__col-title">Nous trouver</div>
+                <div class="k-footer__contact-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Abidjan, Plateau<br>Côte d'Ivoire</span>
+                </div>
+                <div class="k-footer__contact-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>+225 07 00 00 00 00</span>
+                </div>
+                <div class="k-footer__contact-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>contact@kraak.ci</span>
+                </div>
+                <div class="k-footer__contact-item">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>Lun – Ven : 8h – 18h</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div class="k-footer__bottom">
+            <p class="k-footer__copy">
+                © 2026 <strong>KRAAK Consulting</strong>. Tous droits réservés.
+            </p>
+            <ul class="k-footer__legal">
+                <li><a href="#">Mentions légales</a></li>
+                <li><a href="#">Confidentialité</a></li>
+                <li><a href="#">CGU</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- ░░ BOUTON WHATSAPP ░░ -->
+    <a href="https://wa.me/225XXXXXXXXXX" class="k-whatsapp" target="_blank" rel="noopener" aria-label="Nous contacter sur WhatsApp">
+        <div class="k-whatsapp__pulse"></div>
+        <i class="fab fa-whatsapp"></i>
     </a>
-  </footer>
 
-  <!-- ✅ Scripts Bootstrap -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- ════════════════════════════════════════
+         SCRIPTS
+    ════════════════════════════════════════ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    (() => {
+        /* ── Curseur ── */
+        const cur = document.getElementById('k-cursor');
+        const ring = document.getElementById('k-cursor-ring');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+        if (cur && ring) {
+            document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+            (function loop() {
+                cur.style.left  = mx + 'px';
+                cur.style.top   = my + 'px';
+                rx += (mx - rx) * 0.13;
+                ry += (my - ry) * 0.13;
+                ring.style.left = rx + 'px';
+                ring.style.top  = ry + 'px';
+                requestAnimationFrame(loop);
+            })();
+            document.querySelectorAll('a, button, [role="button"], .k-btn, .k-social').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+            });
+        }
+
+        /* ── Barre de progression ── */
+        const prog = document.getElementById('k-progress');
+        if (prog) {
+            window.addEventListener('scroll', () => {
+                const h = document.documentElement;
+                const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+                prog.style.width = pct + '%';
+            }, { passive: true });
+        }
+
+        /* ── Navbar au scroll ── */
+        const nav = document.getElementById('kNav');
+        if (nav) {
+            const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+
+        /* ── Burger / Drawer mobile ── */
+        const burger  = document.getElementById('kBurger');
+        const drawer  = document.getElementById('kDrawer');
+        let drawerOpen = false;
+
+        function closeDrawer() {
+            drawerOpen = false;
+            burger.classList.remove('open');
+            drawer.classList.remove('open');
+            burger.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+        window.closeDrawer = closeDrawer;
+
+        if (burger && drawer) {
+            burger.addEventListener('click', () => {
+                drawerOpen = !drawerOpen;
+                burger.classList.toggle('open', drawerOpen);
+                drawer.classList.toggle('open', drawerOpen);
+                burger.setAttribute('aria-expanded', drawerOpen);
+                document.body.style.overflow = drawerOpen ? 'hidden' : '';
+            });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawerOpen) closeDrawer(); });
+        }
+
+        /* ── Révélation au scroll (Intersection Observer) ── */
+        const revealEls = document.querySelectorAll('.k-reveal');
+        if (revealEls.length) {
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+            revealEls.forEach(el => obs.observe(el));
+        }
+
+        /* ── Auto-dismiss flash messages ── */
+        const msgs = document.querySelectorAll('.k-message');
+        msgs.forEach(m => {
+            setTimeout(() => { m.style.opacity = '0'; m.style.transform = 'translateY(10px)'; m.style.transition = '0.4s'; setTimeout(() => m.remove(), 400); }, 5000);
+        });
+    })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
 </body>
 </html>
